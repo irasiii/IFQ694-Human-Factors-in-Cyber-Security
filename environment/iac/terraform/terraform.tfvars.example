@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (which is gitignored) and set your own values.
+# This is a LAB placeholder, not a real secret.
+gophish_admin_password = "changeMe_lab_only"
+# fictional_domain     = "technosinc-fiction.lab"

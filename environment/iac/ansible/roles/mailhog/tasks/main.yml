@@ -1,0 +1,46 @@
+---
+# mailhog — install the MailHog catch-all SMTP sink as a systemd service.
+# SMTP on {{ mailhog_smtp_port }}, web inbox on {{ mailhog_ui_port }}.
+
+- name: Download MailHog binary (build phase needs temporary outbound)
+  ansible.builtin.get_url:
+    url: "{{ github_base }}/mailhog/MailHog/releases/download/{{ mailhog_version }}/MailHog_linux_amd64"
+    dest: /usr/local/bin/MailHog
+    mode: "0755"
+  # If the lab is already isolated, stage the binary in files/ and use
+  # ansible.builtin.copy instead of get_url.
+
+- name: Install MailHog systemd unit
+  ansible.builtin.template:
+    src: mailhog.service.j2
+    dest: /etc/systemd/system/mailhog.service
+    mode: "0644"
+  notify: reload systemd
+
+- name: Enable and start MailHog
+  ansible.builtin.systemd:
+    name: mailhog
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Wait for MailHog UI to answer
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ mailhog_ui_port }}"
+    timeout: 30
+
+- name: Smoke-test SMTP capture (fictional sender/recipient)
+  ansible.builtin.shell: |
+    python3 - <<'PY'
+    import smtplib
+    from email.message import EmailMessage
+    m = EmailMessage()
+    m["From"] = "helpdesk@{{ fictional_domain }}"
+    m["To"] = "alice@{{ fictional_domain }}"
+    m["Subject"] = "MailHog provisioning smoke test"
+    m.set_content("Captured by MailHog => SMTP sink works.")
+    with smtplib.SMTP("127.0.0.1", {{ mailhog_smtp_port }}) as s:
+        s.send_message(m)
+    PY
+  changed_when: false

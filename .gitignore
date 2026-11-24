@@ -1,0 +1,37 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*~
+.vscode/
+.idea/
+
+# Secrets — never commit real credentials, even for the lab
+*.key
+*.pem
+secrets*
+.env
+
+# Terraform — state can hold secrets; never commit it
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars            # keep real var values (e.g. admin passwords) out of git
+!*.tfvars.example   # ...but DO track example files
+crash.log
+override.tf
+override.tf.json
+
+# Ansible retry files
+*.retry
+
+# Generated at build time
+environment/iac/ansible/inventory.docker.ini
+
+# Large VM artefacts
+*.vmdk
+*.vdi
+*.ova
+*.iso
+
+# Office temp files
+~$*

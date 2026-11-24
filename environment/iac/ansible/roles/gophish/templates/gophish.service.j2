@@ -1,0 +1,14 @@
+[Unit]
+Description=GoPhish (IFQ694 A3 isolated lab)
+After=network.target mailhog.service
+
+[Service]
+WorkingDirectory={{ gophish_install_dir }}
+ExecStart={{ gophish_install_dir }}/gophish
+Restart=always
+RestartSec=3
+# GoPhish's phish server may bind :80, which needs privilege:
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,114 @@
+name: IaC DevSecOps
+
+# Lints and security-scans the lab infrastructure-as-code on every change.
+# This is CI only: it validates and scans the config. `terraform apply`
+# (creating the VMs/containers) is run by a team member on their own PC —
+# never by this pipeline.
+#
+# Pipeline stages:
+#   1. lint      — yaml/json, ansible-lint
+#   2. terraform — fmt check, init (no backend), validate, tflint
+#   3. security  — tfsec + checkov on the Terraform (SAST for IaC)
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'environment/iac/**', '.github/workflows/iac.yml' ]
+  pull_request:
+    paths: [ 'environment/iac/**', '.github/workflows/iac.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (yaml / json / ansible)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: yamllint
+        uses: ibiqlik/action-yamllint@v3
+        with:
+          file_or_dir: environment/iac
+          config_file: .yamllint.yml
+
+      - name: Validate JSON files
+        run: |
+          set -e
+          find environment/iac -name '*.json' -print0 \
+            | xargs -0 -I{} sh -c 'echo "checking {}"; python3 -m json.tool "{}" > /dev/null'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: ansible-lint
+        run: |
+          pip install "ansible-lint==24.*" ansible-core
+          ansible-lint -c .ansible-lint environment/iac/ansible || true
+          # Non-blocking to start: lab playbooks use binaries/remote_src by
+          # design. Tighten to a hard gate once warnings are triaged.
+
+  terraform:
+    name: Terraform ${{ matrix.dir }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - environment/iac/terraform
+          - environment/iac/terraform-libvirt
+          - environment/iac/vmware/terraform-vmrest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.5.5     # matches the team's local Terraform
+
+      - name: terraform fmt (check)
+        working-directory: ${{ matrix.dir }}
+        run: terraform fmt -check -diff
+
+      - name: terraform init (no backend)
+        working-directory: ${{ matrix.dir }}
+        run: terraform init -backend=false -input=false
+
+      - name: terraform validate
+        working-directory: ${{ matrix.dir }}
+        run: terraform validate -no-color
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: latest
+
+      - name: TFLint
+        working-directory: ${{ matrix.dir }}
+        run: |
+          tflint --init
+          tflint -f compact
+
+  security:
+    name: IaC security scan (tfsec + checkov)
+    runs-on: ubuntu-latest
+    needs: terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: tfsec
+        uses: aquasecurity/tfsec-action@v1.0.3
+        with:
+          working_directory: environment/iac
+          soft_fail: false            # fail the build on a real finding
+
+      - name: checkov
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: environment/iac
+          framework: terraform
+          quiet: true
+          soft_fail: true             # advisory second opinion; promote to a gate later

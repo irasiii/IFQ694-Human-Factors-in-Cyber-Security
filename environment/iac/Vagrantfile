@@ -1,0 +1,98 @@
+# Vagrantfile — IFQ694 A3 isolated phishing/IR lab
+#
+# Creates the lab VMs and provisions them with Ansible in one command:
+#     vagrant up
+#
+# SAFETY: every machine sits ONLY on a private host-only network
+# (192.168.56.0/24) with no NAT/forwarding. All people and domains are
+# fictional. Do NOT point any tool at a real address. This file is an
+# ARTIFACT for the assignment — review it; run it only inside the
+# isolated lab you control.
+#
+# Layout (Option A, multi-VM):
+#   kali      .10   attacker        -> GoPhish + SET      (provisioned manually; see note)
+#   services  .20   mail/services   -> MailHog + GoPhish  (Ansible)
+#   target1   .30   victim desktop  -> browser/mail       (Ansible: common only)
+#
+# NOTE on Kali: Vagrant boxes for Kali are large and version-churny. By
+# default this file builds `services` + `target1` with Ansible and leaves
+# Kali to the manual build in the runbook (SET lives there). Set
+# BUILD_KALI=1 to also define a kali-rolling box if you have one.
+
+LAB_NETWORK = "192.168.56"          # host-only /24, no internet
+FICTIONAL_DOMAIN = "technosinc-fiction.lab"
+
+Vagrant.configure("2") do |config|
+  # Never auto-update boxes over the internet mid-build.
+  config.vm.box_check_update = false
+  # No synced folder back to the host beyond the default (keeps it contained).
+  config.vm.synced_folder ".", "/vagrant", disabled: false
+
+  # ---- services VM: MailHog + GoPhish ---------------------------------
+  config.vm.define "services" do |svc|
+    svc.vm.box = "bento/ubuntu-22.04"
+    svc.vm.hostname = "services"
+    # host-only / private network — isolated, no NAT routing of lab traffic
+    svc.vm.network "private_network", ip: "#{LAB_NETWORK}.20",
+                   virtualbox__intnet: false   # host-only; set true for fully internal
+    svc.vm.provider "virtualbox" do |vb|
+      vb.name = "ifq694-services"
+      vb.memory = 2048
+      vb.cpus = 2
+      # Disable the NAT adapter's DNS/host resolver leakage where possible.
+    end
+    svc.vm.provision "ansible" do |a|
+      a.playbook = "ansible/site.yml"
+      a.inventory_path = "ansible/inventory.ini"
+      a.limit = "services"
+      a.extra_vars = { fictional_domain: FICTIONAL_DOMAIN,
+                       mailhog_ip: "#{LAB_NETWORK}.20" }
+    end
+  end
+
+  # ---- target1 VM: victim workstation ---------------------------------
+  config.vm.define "target1" do |t|
+    t.vm.box = "bento/ubuntu-22.04"
+    t.vm.hostname = "target1"
+    t.vm.network "private_network", ip: "#{LAB_NETWORK}.30",
+                 virtualbox__intnet: false
+    t.vm.provider "virtualbox" do |vb|
+      vb.name = "ifq694-target1"
+      vb.memory = 2048
+      vb.cpus = 2
+      vb.gui = true            # a desktop you can click phishing links in
+    end
+    t.vm.provision "ansible" do |a|
+      a.playbook = "ansible/site.yml"
+      a.inventory_path = "ansible/inventory.ini"
+      a.limit = "target1"
+      a.extra_vars = { fictional_domain: FICTIONAL_DOMAIN,
+                       mailhog_ip: "#{LAB_NETWORK}.20" }
+    end
+  end
+
+  # ---- kali VM (optional) ---------------------------------------------
+  # Kali boxes are large/unstable; build it from the manual runbook by
+  # default. Enable with: BUILD_KALI=1 vagrant up kali
+  if ENV["BUILD_KALI"] == "1"
+    config.vm.define "kali" do |k|
+      k.vm.box = "kalilinux/rolling"
+      k.vm.hostname = "kali"
+      k.vm.network "private_network", ip: "#{LAB_NETWORK}.10",
+                   virtualbox__intnet: false
+      k.vm.provider "virtualbox" do |vb|
+        vb.name = "ifq694-kali"
+        vb.memory = 4096
+        vb.cpus = 2
+        vb.gui = true
+      end
+      k.vm.provision "ansible" do |a|
+        a.playbook = "ansible/site.yml"
+        a.inventory_path = "ansible/inventory.ini"
+        a.limit = "kali"
+        a.extra_vars = { fictional_domain: FICTIONAL_DOMAIN,
+                         mailhog_ip: "#{LAB_NETWORK}.20" }
+      end
+    end
+  end
+end

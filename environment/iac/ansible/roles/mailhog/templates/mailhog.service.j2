@@ -1,0 +1,14 @@
+[Unit]
+Description=MailHog (IFQ694 A3 isolated lab SMTP sink)
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/MailHog \
+  -smtp-bind-addr {{ mailhog_bind_ip | default('0.0.0.0') }}:{{ mailhog_smtp_port }} \
+  -ui-bind-addr {{ mailhog_bind_ip | default('0.0.0.0') }}:{{ mailhog_ui_port }} \
+  -api-bind-addr {{ mailhog_bind_ip | default('0.0.0.0') }}:{{ mailhog_ui_port }}
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

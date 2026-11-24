@@ -1,0 +1,53 @@
+---
+# set — install the Social-Engineer Toolkit on the attacker VM and confirm
+# it is present. SET is INSTALLED and ARMED here; cloning a portal and
+# harvesting happens later under the phishing runbook, in-lab only.
+
+- name: Install SET from the distro package (Kali)
+  ansible.builtin.package:
+    name: set
+    state: present
+  register: set_pkg
+  failed_when: false
+
+- name: Fallback — clone SET from source if no package
+  when: set_pkg.failed | default(false)
+  block:
+    - name: Install build deps
+      ansible.builtin.package:
+        name:
+          - git
+          - python3-pip
+        state: present
+
+    - name: Clone SET (build phase needs temporary outbound)
+      ansible.builtin.git:
+        repo: "{{ github_base }}/trustedsec/social-engineer-toolkit.git"
+        dest: "{{ set_install_dir }}"
+        version: master
+
+    - name: Install SET Python requirements
+      ansible.builtin.pip:
+        requirements: "{{ set_install_dir }}/requirements.txt"
+
+    - name: Run SET setup
+      ansible.builtin.command:
+        cmd: python3 setup.py install
+        chdir: "{{ set_install_dir }}"
+      changed_when: true
+
+- name: Confirm the setoolkit binary is on PATH
+  ansible.builtin.command: which setoolkit
+  register: set_which
+  changed_when: false
+  failed_when: set_which.rc != 0
+
+- name: Record that SET is installed and armed
+  ansible.builtin.copy:
+    dest: /root/set-status.txt
+    content: |
+      SET installed on {{ inventory_hostname }}.
+      Binary: {{ set_which.stdout | default('setoolkit') }}
+      POST-back IP for cloned portal: {{ set_ip }}
+      Reminder: only clone a page you control in-lab; targets are fictional.
+    mode: "0600"

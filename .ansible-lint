@@ -1,0 +1,19 @@
+# ansible-lint config for the lab playbooks.
+# Teaching lab: a few production-grade rules are relaxed with a note.
+
+profile: basic
+
+exclude_paths:
+  - environment/iac/**/.terraform/
+  - .github/
+
+# Rules intentionally skipped for this isolated teaching lab:
+skip_list:
+  - package-latest        # a couple of apt installs use state: present/latest by design
+  - command-instead-of-module  # setoolkit/vmrun have no module equivalents
+  - risky-shell-pipe      # smoke-test heredocs pipe into python3 on purpose
+
+# Downloading binaries over get_url/git is deliberate for the build phase.
+warn_list:
+  - no-changed-when
+  - yaml[line-length]

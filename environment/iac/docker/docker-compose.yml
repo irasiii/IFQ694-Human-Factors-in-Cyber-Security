@@ -1,0 +1,43 @@
+# docker-compose.yml — ALTERNATIVE to Terraform, same containers.
+#
+# If you'd rather not use Terraform, this brings up the identical MailHog +
+# GoPhish services on an internal-only network. Run from WSL2 Ubuntu:
+#     docker compose -f docker/docker-compose.yml up -d
+#
+# SET still runs in the Kali WSL distro. Targets/host browse the published
+# ports on 127.0.0.1. labnet is internal => no internet egress (true sink).
+name: ifq694-lab
+
+networks:
+  labnet:
+    driver: bridge
+    internal: true          # no route to the internet
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+services:
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: ifq694-mailhog
+    networks:
+      labnet:
+        ipv4_address: 172.30.0.20
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP
+      - "127.0.0.1:8025:8025"   # web inbox
+    restart: unless-stopped
+
+  gophish:
+    image: gophish/gophish:v0.12.1
+    container_name: ifq694-gophish
+    depends_on: [mailhog]
+    environment:
+      - GOPHISH_INITIAL_ADMIN_PASSWORD=changeMe_lab_only
+    networks:
+      labnet:
+        ipv4_address: 172.30.0.10
+    ports:
+      - "127.0.0.1:3333:3333"   # admin UI
+      - "127.0.0.1:8080:80"     # phishing server (8080 on host; SET keeps :80 in Kali)
+    restart: unless-stopped

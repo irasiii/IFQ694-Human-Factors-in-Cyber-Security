@@ -1,0 +1,31 @@
+---
+# site.yml — provision the IFQ694 A3 isolated lab.
+#
+# Vagrant/Terraform call this with --limit per host, or run it directly:
+#     ansible-playbook -i inventory.ini site.yml
+#
+# SAFETY: targets are fictional; the lab network is isolated. These plays
+# install and ARM the tools. They never launch a phishing campaign.
+
+- name: Services VM — MailHog + GoPhish
+  hosts: services
+  become: true
+  vars:
+    mailhog_bind_ip: "0.0.0.0"
+  roles:
+    - common
+    - mailhog
+    - gophish
+
+- name: Attacker VM — SET (and optionally GoPhish/SET combo)
+  hosts: attacker
+  become: true
+  roles:
+    - common
+    - set
+
+- name: Target VM — baseline only (browser + mail client)
+  hosts: targets
+  become: true
+  roles:
+    - common

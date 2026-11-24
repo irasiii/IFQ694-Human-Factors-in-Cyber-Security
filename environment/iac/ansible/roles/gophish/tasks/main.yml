@@ -1,0 +1,62 @@
+---
+# gophish — install GoPhish, point its sending profile at MailHog, run as a
+# service. Admin UI on {{ gophish_admin_port }}, phishing server on
+# {{ gophish_phish_port }}.
+
+- name: Create GoPhish install dir
+  ansible.builtin.file:
+    path: "{{ gophish_install_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Download GoPhish release (build phase needs temporary outbound)
+  ansible.builtin.get_url:
+    url: "{{ github_base }}/gophish/gophish/releases/download/{{ gophish_version }}/gophish-{{ gophish_version }}-linux-64bit.zip"
+    dest: /tmp/gophish.zip
+    mode: "0644"
+
+- name: Unpack GoPhish
+  ansible.builtin.unarchive:
+    src: /tmp/gophish.zip
+    dest: "{{ gophish_install_dir }}"
+    remote_src: true
+
+- name: Make gophish executable
+  ansible.builtin.file:
+    path: "{{ gophish_install_dir }}/gophish"
+    mode: "0755"
+
+- name: Write GoPhish config.json (admin + phish servers on lab interface)
+  ansible.builtin.template:
+    src: config.json.j2
+    dest: "{{ gophish_install_dir }}/config.json"
+    mode: "0644"
+
+- name: Install GoPhish systemd unit
+  ansible.builtin.template:
+    src: gophish.service.j2
+    dest: /etc/systemd/system/gophish.service
+    mode: "0644"
+  notify: reload systemd gophish
+
+- name: Enable and start GoPhish
+  ansible.builtin.systemd:
+    name: gophish
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Wait for the GoPhish admin UI
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ gophish_admin_port }}"
+    timeout: 40
+
+- name: Reminder about the one-time admin password
+  ansible.builtin.debug:
+    msg: >
+      GoPhish started. The one-time admin password is in the service log:
+      `journalctl -u gophish | grep -i password`. Log in at
+      https://{{ gophish_ip }}:{{ gophish_admin_port }} and change it, then
+      create a Sending Profile with host {{ mailhog_ip }}:{{ mailhog_smtp_port }}
+      (a template for that profile is in files/sending-profile-mailhog.json).

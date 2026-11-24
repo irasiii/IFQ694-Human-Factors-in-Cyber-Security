@@ -1,0 +1,26 @@
+---
+# Shared variables for all lab hosts.
+# Override per-run with -e or in the Terraform/Vagrant extra_vars.
+
+fictional_domain: technosinc-fiction.lab
+
+# MailHog
+mailhog_version: "v1.0.1"
+mailhog_smtp_port: 1025
+mailhog_ui_port: 8025
+mailhog_ip: "192.168.56.20"
+
+# GoPhish
+gophish_version: "v0.12.1"
+gophish_admin_port: 3333
+gophish_phish_port: 80          # move to 8080 if SET will use :80 on the same host
+gophish_ip: "192.168.56.20"
+gophish_install_dir: /opt/gophish
+
+# SET
+set_ip: "192.168.56.10"
+set_install_dir: /opt/setoolkit
+
+# Where to fetch binaries. Reachable only during the BUILD phase, while a
+# temporary NAT/management link is up. Campaigns run with this detached.
+github_base: "https://github.com"

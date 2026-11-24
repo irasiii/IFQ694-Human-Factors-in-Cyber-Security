@@ -1,0 +1,20 @@
+---
+# set-wsl.yml — install and arm SET inside the Kali WSL2 distro.
+#
+# Run this FROM INSIDE the Kali WSL distro (it has apt + setoolkit):
+#     wsl -d kali-linux
+#     cd .../environment/iac/ansible
+#     ansible-playbook -i localhost, -c local set-wsl.yml --ask-become-pass
+#
+# SET runs natively in Kali WSL (not in a container). For Task 1 you only
+# need it installed, versioned and able to host a page on the lab network.
+# The real cloned portal is built later, in-lab, against fictional targets.
+
+- name: Install and verify SET in Kali WSL
+  hosts: localhost
+  connection: local
+  become: true
+  vars:
+    set_ip: "127.0.0.1" # Kali WSL; targets reach SET via the WSL host
+  roles:
+    - set

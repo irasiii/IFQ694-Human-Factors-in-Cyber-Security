@@ -1,0 +1,45 @@
+---
+# common — baseline every lab VM needs, plus an isolation self-check.
+
+- name: Set a lab-consistent timezone (clean timestamps for evidence)
+  community.general.timezone:
+    name: Australia/Brisbane
+  ignore_errors: true
+
+- name: Install baseline tools
+  ansible.builtin.package:
+    name:
+      - curl
+      - wget
+      - unzip
+      - netcat-openbsd
+      - dnsutils
+    state: present
+
+- name: Add fictional-domain hosts entries (so lures resolve in-lab)
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    line: "{{ item.ip }}  {{ item.name }}"
+    state: present
+  loop:
+    - { ip: "{{ mailhog_ip }}", name: "mail.{{ fictional_domain }}" }
+    - { ip: "{{ gophish_ip }}", name: "portal.{{ fictional_domain }}" }
+    - { ip: "{{ set_ip }}",     name: "login.{{ fictional_domain }}" }
+
+# --- Isolation self-check -------------------------------------------------
+# Records, as an artifact on the box, whether the host can still reach the
+# internet. During a campaign this MUST fail. The build phase may pass.
+- name: Probe external reachability (expected to FAIL once isolated)
+  ansible.builtin.command: ping -c1 -W2 8.8.8.8
+  register: ext_ping
+  changed_when: false
+  failed_when: false
+
+- name: Write isolation status to /root/lab-isolation.txt
+  ansible.builtin.copy:
+    dest: /root/lab-isolation.txt
+    content: |
+      Isolation check on {{ inventory_hostname }} at {{ ansible_date_time.iso8601 | default('n/a') }}
+      External ping (8.8.8.8) rc={{ ext_ping.rc }}  -> {{ 'REACHABLE (not isolated yet)' if ext_ping.rc == 0 else 'UNREACHABLE (isolated - good for campaigns)' }}
+      Reminder: campaigns must run with rc != 0 (no internet route).
+    mode: "0600"

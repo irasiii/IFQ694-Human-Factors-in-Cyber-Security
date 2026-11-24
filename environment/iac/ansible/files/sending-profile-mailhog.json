@@ -1,0 +1,10 @@
+{
+  "name": "MailHog (lab)",
+  "interface_type": "SMTP",
+  "from_address": "IT Service Desk <helpdesk@technosinc-fiction.lab>",
+  "host": "172.30.0.20:1025",
+  "username": "",
+  "password": "",
+  "ignore_cert_errors": true,
+  "headers": []
+}

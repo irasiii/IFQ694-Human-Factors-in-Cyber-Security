@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (gitignored) and set your own values.
+# These are the VMware Workstation REST API (vmrest) credentials you set
+# with `vmrest.exe -C`. Never commit the real values.
+vmrest_user     = "labadmin"
+vmrest_password = "set-with-vmrest-C"
+base_vm_id      = "xx"   # ID of the base VM to clone (from `GET /api/vms`)
