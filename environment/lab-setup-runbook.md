@@ -107,6 +107,8 @@ ansible-playbook -i localhost, -c local ansible/set-wsl.yml --ask-become-pass
 
 Prerequisites, per-OS notes and the endpoint table (MailHog `:8025`, GoPhish `:3333`, phish server `:8080`) are in [`iac/README.md`](iac/README.md). After `apply`, finish the GoPhish sending profile in the UI (host `172.30.0.20:1025` → MailHog) — the template is in `iac/ansible/files/sending-profile-mailhog.json`.
 
+**Built result on this machine (2026-11-25).** The Docker-primary path was applied successfully. MailHog `v1.0.1` (`172.30.0.20`) and GoPhish `0.12.1` (`172.30.0.10`) run on the internal-only `ifq694-labnet` (`172.30.0.0/24`, `internal=true`); they publish **no ports** of their own. Because Docker drops published ports on internal networks, an `alpine/socat` forwarder `ifq694-access` (`172.30.0.5` on labnet, `172.31.0.2` on the separate `ifq694-hostaccess` bridge) exposes the dashboards on `127.0.0.1:8025`, `:3333`, `:8080` and SMTP on `127.0.0.1:1025`. The Ansible verify play passed (8 tasks, 0 failures, MailHog captured the smoke-test email). SET in the Kali WSL distro is package version `8.0.3` (`Maverick`); its menu launches, and the Site Cloner successfully fetched a benign local test page and reached the harvester listener stage. On this distro Apache already owns port `80`, so stop Apache or set `WEB_PORT` in `/etc/setoolkit/set.config` before a live clone demo. Isolation was proven from inside the lab containers: reaching `http://example.com` fails, while the in-net MailHog API responds. Note the GoPhish Docker tag is `0.12.1` — there is no `v0.12.1` tag on Docker Hub.
+
 **Documented alternatives** (in the same folder): `docker/docker-compose.yml` (same containers without Terraform), `terraform-libvirt/` (full VMs via Terraform + libvirt/KVM on a Linux host), and a `Vagrantfile` (full VirtualBox VMs provisioned by the same Ansible). Use a full-VM path if you specifically need separate VM targets; the manual sections below (§3–§9) still apply and explain what the IaC is doing under the hood.
 
 > Whichever path you choose, the isolation, verification and evidence steps (§3, §10) are the same — the marker needs the proof-of-isolation and the dashboard screenshots regardless of how the lab was built.
@@ -506,6 +508,8 @@ Full detail: [`docs/devsecops.md`](../docs/devsecops.md).
 | GoPhish won't start | Port `3333`/`80` already in use | Stop the other listener, or change ports in `config.json` |
 | SET and GoPhish both fail on port 80 | Both want `:80` | Run one at a time, or move GoPhish phish server to `:8080` |
 | VMs can't see each other | Different network segments / wrong adapter | All on the same Internal/host-only network; recheck static IPs/subnet |
+| Docker dashboards not reachable on `127.0.0.1` | Ports published on an `internal=true` network are silently dropped by Docker | Keep lab containers unpublished on `ifq694-labnet`; use the `ifq694-access` socat forwarder on the separate bridge (see §2A) |
+| Terraform apply fails on `gophish/gophish:v0.12.1` | That tag does not exist on Docker Hub | Use `0.12.1` (no `v`) — the Terraform default is corrected |
 | Isolation check still reaches internet | Stray NAT/bridged adapter attached | Remove it; keep only the isolated adapter |
 | Self-signed cert warning on GoPhish admin | Expected (lab TLS) | Accept the warning; it's the admin UI only |
 | Changes lost after reboot | Static IP / service not persisted | Use the systemd unit (§5) and persistent network config (§3) |

@@ -74,7 +74,7 @@
 
     - name: Wait for the GoPhish admin API
       ansible.builtin.uri:
-        url: "{{ gophish_admin }}/api/"
+        url: "{{ gophish_admin }}/api/users"
         validate_certs: false
         status_code: [200, 401, 400]
       register: gp

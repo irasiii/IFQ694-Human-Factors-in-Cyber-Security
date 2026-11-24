@@ -38,17 +38,8 @@ resource "docker_container" "mailhog" {
     ipv4_address = "172.30.0.20"
   }
 
-  # Published to the WSL host for the browser/screenshots.
-  ports {
-    internal = 1025
-    external = var.ports.mailhog_smtp
-    ip       = "127.0.0.1"
-  }
-  ports {
-    internal = 8025
-    external = var.ports.mailhog_ui
-    ip       = "127.0.0.1"
-  }
+  # No published ports: this container stays on the isolated internal network.
+  # The ifq694-access forwarder (below) exposes the dashboard on the host.
 }
 
 # ---- GoPhish (campaigns, relays through MailHog) -------------------------
@@ -66,19 +57,71 @@ resource "docker_container" "gophish" {
     ipv4_address = "172.30.0.10"
   }
 
-  # Admin UI (3333) and phishing server (80 -> host 8080).
+  # No published ports: GoPhish stays on the isolated internal network.
+  # The ifq694-access forwarder (below) exposes the dashboards on the host.
+
+  depends_on = [docker_container.mailhog]
+}
+
+# ---- host-access forwarder ------------------------------------------------
+# Docker silently drops published ports on `internal` networks. To keep the
+# lab tools genuinely isolated AND make their dashboards screenshots-able,
+# a small socat forwarder sits on a SEPARATE normal bridge and relays the
+# four endpoints into ifq694-labnet. Only this forwarder has a host port.
+resource "docker_image" "socat" {
+  name = "alpine/socat:latest"
+}
+
+resource "docker_network" "access" {
+  name   = "ifq694-hostaccess"
+  driver = "bridge"
+  ipam_config {
+    subnet  = "172.31.0.0/24"
+    gateway = "172.31.0.1"
+  }
+}
+
+resource "docker_container" "access_proxy" {
+  name       = "ifq694-access"
+  image      = docker_image.socat.image_id
+  restart    = "unless-stopped"
+  entrypoint = ["/bin/sh", "-c"]
+
+  networks_advanced {
+    name         = docker_network.access.name
+    ipv4_address = "172.31.0.2"
+  }
+  networks_advanced {
+    name         = docker_network.labnet.name
+    ipv4_address = "172.30.0.5"
+  }
+
+  ports {
+    internal = 1025
+    external = var.ports.mailhog_smtp
+    ip       = "127.0.0.1"
+  }
+  ports {
+    internal = 8025
+    external = var.ports.mailhog_ui
+    ip       = "127.0.0.1"
+  }
   ports {
     internal = 3333
     external = var.ports.gophish_admin
     ip       = "127.0.0.1"
   }
   ports {
-    internal = 80
+    internal = 8080
     external = var.ports.gophish_phish
     ip       = "127.0.0.1"
   }
 
-  depends_on = [docker_container.mailhog]
+  command = [
+    "socat TCP-LISTEN:1025,fork,reuseaddr TCP:172.30.0.20:1025 & socat TCP-LISTEN:8025,fork,reuseaddr TCP:172.30.0.20:8025 & socat TCP-LISTEN:3333,fork,reuseaddr TCP:172.30.0.10:3333 & socat TCP-LISTEN:8080,fork,reuseaddr TCP:172.30.0.10:80 & wait"
+  ]
+
+  depends_on = [docker_container.mailhog, docker_container.gophish]
 }
 
 # Write an Ansible-ready inventory for the container-config play.

@@ -43,9 +43,10 @@ docker version                      # confirm the daemon is reachable from WSL
 # Terraform 1.5.5 is already installed; confirm:
 terraform version
 
-# Ansible (not yet installed) + the docker collection + python requests:
-sudo apt update && sudo apt install -y ansible python3-requests
-ansible-galaxy collection install community.docker
+# Ansible (apt installs 2.10.x here) + the docker collection + python modules.
+# Pin community.docker 2.7.14: newer releases require a newer Ansible.
+sudo apt update && sudo apt install -y ansible python3-requests python3-docker
+ansible-galaxy collection install community.docker:2.7.14
 ```
 
 In the **Kali WSL distro** (for SET):
@@ -82,7 +83,17 @@ ansible-playbook -i localhost, -c local set-wsl.yml --ask-become-pass
 | GoPhish phishing server | http://127.0.0.1:8080 | 172.30.0.10:80 |
 | SET | in Kali WSL, serves on :80 | reachable on the WSL host |
 
-The Docker network `ifq694-labnet` is created with `internal = true`, so the containers have **no route to the internet** — MailHog is a true sink. Published ports still reach `127.0.0.1` on the WSL host for browsing and screenshots.
+`ifq694-labnet` is created with `internal = true`, so MailHog and GoPhish have **no route to the internet** — MailHog is a true sink. Docker silently drops published ports on an internal network, so the lab containers publish **no ports of their own**. A small `alpine/socat` forwarder (`ifq694-access`) sits on a separate bridge `ifq694-hostaccess` (`172.31.0.0/24`) and also joins `ifq694-labnet` at `172.30.0.5`. It relays the four `127.0.0.1` ports above into the isolated network for browsing/screenshots. Only the forwarder is exposed to the host.
+
+> GoPhish image tag is `0.12.1` (Docker Hub has no `v0.12.1` tag); the older `v0.9.0` and unpinned `latest` tags also exist.
+
+### Verified on this machine (2026-11-25)
+
+- `terraform apply`: MailHog `v1.0.1`, GoPhish `0.12.1`, `alpine/socat:latest`; `ifq694-labnet` `internal=true`; `ifq694-access` publishing `1025`, `8025`, `3333`, `8080` on `127.0.0.1`.
+- `ansible-playbook containers.yml`: 8 tasks OK, 0 failed — including the MailHog smoke-test capture and the GoPhish `/api/users` probe (`/api/` returns 404 in 0.12.1).
+- `setoolkit` in Kali WSL: package `8.0.3` (`Maverick`), main menu launches; Site Cloner fetched a benign local page and reached the harvester stage. Apache owns port `80` here, so stop it or change `WEB_PORT` in `/etc/setoolkit/set.config` before a live demo.
+- Isolation proof: `wget` to `http://example.com` fails from both the MailHog and GoPhish containers, while the in-net MailHog API at `172.30.0.20:8025` responds.
+- `terraform fmt -check -recursive` and `terraform validate` pass after the edits.
 
 ### After apply — finish in the GoPhish UI
 

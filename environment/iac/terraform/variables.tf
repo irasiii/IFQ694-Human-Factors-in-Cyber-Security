@@ -19,7 +19,7 @@ variable "mailhog_version" {
 
 variable "gophish_version" {
   type    = string
-  default = "v0.12.1"
+  default = "0.12.1" # Docker Hub tag (no 'v' prefix — 'v0.12.1' does not exist)
 }
 
 variable "gophish_admin_password" {
