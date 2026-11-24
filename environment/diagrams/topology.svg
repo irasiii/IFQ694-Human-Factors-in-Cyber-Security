@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="920" viewBox="0 0 1400 920" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#29465b"/>
+    </marker>
+    <marker id="arrowred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#a33"/>
+    </marker>
+    <style>
+      .title { font-size: 27px; font-weight: 700; fill: #15232b; }
+      .sub { font-size: 15px; fill: #5a6b75; }
+      .zone { font-size: 17px; font-weight: 700; }
+      .box { font-size: 15px; font-weight: 600; fill: #15232b; }
+      .small { font-size: 13px; fill: #4b5c66; }
+      .tiny { font-size: 12px; fill: #5a6b75; }
+      .edge { stroke: #29465b; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .edge-red { stroke: #a33; stroke-width: 2; fill: none; stroke-dasharray: 7 6; marker-end: url(#arrowred); }
+      .label { font-size: 12px; fill: #29465b; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="920" fill="#f4f6f8"/>
+  <text x="40" y="52" class="title">IFQ694 Assignment 3 — isolated phishing / IR lab</text>
+  <text x="40" y="79" class="sub">Built and verified 2026-11-25 · fictional organisation TechnoSinc · Docker-primary path on Windows 11 + WSL2</text>
+
+  <!-- Host zone -->
+  <rect x="40" y="110" width="390" height="700" rx="16" fill="#e8f1f8" stroke="#7ea6c4" stroke-width="2"/>
+  <text x="62" y="142" class="zone" fill="#29465b">Host machine (Windows 11)</text>
+  <text x="62" y="164" class="small">Evidence capture via browser at 127.0.0.1</text>
+
+  <rect x="62" y="188" width="346" height="96" rx="10" fill="#fff" stroke="#9dbdd4"/>
+  <text x="80" y="214" class="box">Browser / screenshot host</text>
+  <text x="80" y="238" class="small">:8025 MailHog UI  ·  :3333 GoPhish admin (TLS)</text>
+  <text x="80" y="260" class="small">:8080 phish server  ·  :1025 SMTP injection</text>
+  <text x="80" y="278" class="tiny">Only the socat forwarder publishes these ports</text>
+
+  <rect x="62" y="308" width="346" height="118" rx="10" fill="#fff" stroke="#9dbdd4"/>
+  <text x="80" y="334" class="box">Kali WSL — attacker workstation</text>
+  <text x="80" y="358" class="small">SET 8.0.3 “Maverick” (native package)</text>
+  <text x="80" y="382" class="small">Site Cloner → benign local page → harvester</text>
+  <text x="80" y="406" class="small">Cloned portal served on host port 80</text>
+
+  <rect x="62" y="450" width="346" height="104" rx="10" fill="#fff" stroke="#9dbdd4"/>
+  <text x="80" y="476" class="box">Ubuntu-22.04 WSL — Docker engine</text>
+  <text x="80" y="500" class="small">Terraform Docker provider + Ansible verify</text>
+  <text x="80" y="524" class="small">terraform fmt / validate · 8 tasks, 0 failed</text>
+
+  <rect x="62" y="578" width="346" height="198" rx="10" fill="#fff" stroke="#9dbdd4"/>
+  <text x="80" y="604" class="box">Fictional target workstations</text>
+  <text x="80" y="628" class="small">alice@technosinc-fiction.lab (staff)</text>
+  <text x="80" y="652" class="small">it.manager@technosinc-fiction.lab (HD spear-phish)</text>
+  <text x="80" y="680" class="small">Browse the GoPhish landing page or the SET</text>
+  <text x="80" y="702" class="small">cloned staff portal using lab-only links.</text>
+  <text x="80" y="734" class="tiny">No real people, mailboxes or domains are involved.</text>
+  <text x="80" y="756" class="tiny">All captured credentials are fictional test data.</text>
+
+  <!-- Hostaccess bridge -->
+  <rect x="470" y="110" width="300" height="290" rx="16" fill="#eaf6ef" stroke="#7fbf98" stroke-width="2"/>
+  <text x="492" y="142" class="zone" fill="#2d6b45">ifq694-hostaccess</text>
+  <text x="492" y="164" class="small">bridge · 172.31.0.0/24 · host-reachable</text>
+  <rect x="492" y="194" width="256" height="140" rx="10" fill="#fff" stroke="#a5d3b5"/>
+  <text x="512" y="222" class="box">ifq694-access (alpine/socat)</text>
+  <text x="512" y="248" class="small">172.31.0.2 on hostaccess</text>
+  <text x="512" y="272" class="small">172.30.0.5 on labnet (dual-homed)</text>
+  <text x="512" y="296" class="small">relays 1025 / 8025 / 3333 / 8080</text>
+  <text x="512" y="320" class="tiny">Needed because Docker drops published ports on internal networks</text>
+  <text x="492" y="370" class="tiny">Only this container is exposed to the host.</text>
+
+  <!-- Labnet -->
+  <rect x="810" y="110" width="550" height="700" rx="16" fill="#fdeeee" stroke="#cf8b8b" stroke-width="2"/>
+  <text x="832" y="142" class="zone" fill="#8c3333">ifq694-labnet — internal = true</text>
+  <text x="832" y="164" class="small">172.30.0.0/24 · no internet route · no published ports on lab containers</text>
+
+  <rect x="832" y="194" width="506" height="128" rx="10" fill="#fff" stroke="#e2aaaa"/>
+  <text x="852" y="222" class="box">ifq694-mailhog — v1.0.1</text>
+  <text x="852" y="248" class="small">172.30.0.20 · SMTP 1025 · UI/API 8025</text>
+  <text x="852" y="272" class="small">Catch-all SMTP sink; every message is stored locally</text>
+  <text x="852" y="300" class="tiny">Verified: 3 captured messages incl. GoPhish test email</text>
+
+  <rect x="832" y="346" width="506" height="150" rx="10" fill="#fff" stroke="#e2aaaa"/>
+  <text x="852" y="374" class="box">ifq694-gophish — 0.12.1</text>
+  <text x="852" y="400" class="small">172.30.0.10 · admin 3333/TLS · phish server 80</text>
+  <text x="852" y="424" class="small">Sending profile “MailHog (lab)” → 172.30.0.20:1025</text>
+  <text x="852" y="448" class="small">Templates, campaigns and click tracking</text>
+  <text x="852" y="476" class="tiny">/api/ is 404 in 0.12.1; /api/users is the alive probe</text>
+
+  <rect x="832" y="520" width="506" height="74" rx="10" fill="#fff" stroke="#e2aaaa"/>
+  <text x="852" y="548" class="box">Forwarder endpoint — 172.30.0.5</text>
+  <text x="852" y="572" class="small">socat relays into the isolated network</text>
+
+  <rect x="832" y="622" width="506" height="154" rx="10" fill="#fff" stroke="#e2aaaa"/>
+  <text x="852" y="650" class="box">Evidence path</text>
+  <text x="852" y="678" class="small">GoPhish test email → MailHog inbox (proved)</text>
+  <text x="852" y="702" class="small">SET cloned portal → local harvester on :80 (proved)</text>
+  <text x="852" y="726" class="small">Internet attempts from MailHog / GoPhish → NO_EGRESS</text>
+  <text x="852" y="754" class="tiny">ANSI: 8.0.3 · Terraform: fmt + validate pass · CI: green</text>
+
+  <!-- Internet blocked -->
+  <g>
+    <rect x="1110" y="830" width="250" height="60" rx="30" fill="#fff" stroke="#a33" stroke-width="2"/>
+    <text x="1235" y="866" text-anchor="middle" class="box" fill="#8c3333">Internet / QUT network</text>
+    <line x1="1125" y1="842" x2="1345" y2="878" stroke="#a33" stroke-width="3"/>
+    <line x1="1345" y1="842" x2="1125" y2="878" stroke="#a33" stroke-width="3"/>
+  </g>
+
+  <!-- Edges -->
+  <path class="edge" d="M 408 236 C 440 236 450 264 492 264"/>
+  <text x="410" y="228" class="label">localhost ports</text>
+
+  <path class="edge" d="M 620 334 C 700 334 760 556 832 556"/>
+  <text x="670" y="430" class="label">relay into labnet</text>
+
+  <path class="edge" d="M 1085 430 C 1110 430 1110 258 1085 258"/>
+  <text x="1090" y="350" class="label">SMTP 1025</text>
+
+  <path class="edge" d="M 408 370 C 450 370 470 690 832 690"/>
+  <text x="420" y="560" class="label">targets browse lab-only links</text>
+
+  <path class="edge-red" d="M 1085 700 C 1140 740 1160 830 1190 830"/>
+  <text x="1090" y="790" class="label" fill="#a33">blocked: internal=true</text>
+
+  <text x="40" y="890" class="tiny">Legend: solid blue = allowed lab traffic · dashed red = blocked route · all names and addresses are fictional lab artifacts.</text>
+</svg>

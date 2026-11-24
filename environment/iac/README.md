@@ -98,7 +98,7 @@ ansible-playbook -i localhost, -c local set-wsl.yml --ask-become-pass
 ### After apply — finish in the GoPhish UI
 
 1. Open https://127.0.0.1:3333, accept the self-signed cert, log in as `admin` (password = the Terraform `gophish_admin_password` var). **Change it.**
-2. Create a **Sending Profile** with host `172.30.0.20:1025` (MailHog) and a fictional `From` on `@technosinc-fiction.lab`. A ready template is in `ansible/files/sending-profile-mailhog.json`.
+2. Create a **Sending Profile** with host `172.30.0.20:1025` (MailHog) and a fictional `From` on `@technosinc-fiction.lab`. A ready template is in `ansible/files/sending-profile-mailhog.json`. GoPhish 0.12.1 rejects a display-name form (`Name <addr>`) in the API's `from_address` — use the plain address.
 3. Send a GoPhish test email and confirm it appears in MailHog (`:8025`). Screenshot both.
 
 ---

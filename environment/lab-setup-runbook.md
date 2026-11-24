@@ -484,6 +484,21 @@ Capture each item, name it per the repo convention `YYYYMMDD-HHMM_tool_what.png`
 | (HD) DNS resolution of fictional domain | `20261203-0950_dns_dig-portal.png` | Advanced networking (custom DNS) |
 | (HD) VLAN/segmentation diagram or config | `environment/diagrams/vlan.png` | Advanced networking (VLANs) |
 
+### Captured on this machine (2026-11-25)
+
+| File | What it shows |
+|---|---|
+| `20261125-0905_gophish_dashboard.png` | GoPhish 0.12.1 admin dashboard after first-login password reset |
+| `20261125-0907_gophish_sending-profile.png` | Sending profile `MailHog (lab)` pointing at `172.30.0.20:1025` |
+| `20261125-0907_mailhog_dashboard.png` | MailHog inbox with the Ansible smoke tests and the GoPhish test email |
+| `20261125-0907_mailhog_gophish-testmail.png` | GoPhish test message opened in MailHog — relay path proven |
+| `20261125-0918_set_menu.png` | SET 8.0.3 main menu in Kali WSL (terminal output) |
+| `20261125-0918_set_cloned-page.png` | SET-cloned fictional staff portal served from the lab host |
+| `20261125-0920_network_isolation-proof.png` | `internal=true`, in-net MailHog reachable, `NO_EGRESS` from both lab containers |
+| `environment/diagrams/topology.png` (source `topology.svg`) | Containers, IPs, networks, tool integration and blocked internet route |
+
+> GoPhish 0.12.1 forces a password reset on first login and rejects API `from_address` values in `Name <addr>` form — use the plain fictional address in the template. The SET clone demo needed port `80` free; on this host WSL localhost forwarding made Ubuntu-WSL Apache own that port, so Apache was stopped briefly and restarted after capture.
+
 ---
 
 ## 10A. DevSecOps — manage the lab as code
