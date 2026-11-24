@@ -16,20 +16,19 @@ Nothing in CI touches a real environment: the pipeline **validates and scans** t
 
 ## The pipeline — `.github/workflows/iac.yml`
 
-| Stage | Tool | What it checks |
+| Job | Tool | What it checks |
 |---|---|---|
-| Lint | **yamllint** | YAML style across Ansible + compose (`.yamllint.yml`) |
-| Lint | **python json.tool** | every `*.json` parses (sending-profile, etc.) |
-| Lint | **ansible-lint** | playbook/role correctness and best practice (`.ansible-lint`) |
-| Terraform | **fmt -check** | canonical formatting |
-| Terraform | **init -backend=false + validate** | the config is internally valid (all three TF dirs) |
-| Terraform | **tflint** | provider-aware Terraform linting (`.tflint.hcl`) |
-| Security | **tfsec** | IaC SAST — misconfigurations in the Terraform (gates the build) |
-| Security | **checkov** | second-opinion policy scan (advisory to start) |
+| `lint` | **yamllint** | YAML style across Ansible + compose (`.yamllint.yml`) |
+| `lint` | **python json.tool** | every `*.json` parses (sending-profile, etc.) |
+| `lint` | **ansible-lint** | playbook/role best practice; installs `community.docker`/`community.general` first so modules resolve (`.ansible-lint`) |
+| `tf-format` | **terraform fmt -check -recursive** | canonical formatting across **all** stacks |
+| `terraform` | **init -backend=false + validate + tflint** | the **primary Docker stack** is valid and lint-clean (`.tflint.hcl`) |
+| `security` | **tfsec** | IaC SAST — misconfigurations in the Terraform (gates the build) |
+| `security` | **checkov** | second-opinion policy scan (advisory to start) |
 
-It runs on pushes/PRs that touch `environment/iac/**`, and on demand (`workflow_dispatch`). The Terraform stage uses a matrix over `terraform/`, `terraform-libvirt/` and `vmware/terraform-vmrest/`, pinned to **Terraform 1.5.5** to match the team's local version.
+It runs on pushes/PRs that touch `environment/iac/**`, and on demand (`workflow_dispatch`), pinned to **Terraform 1.5.5** to match the team's local version.
 
-> `terraform plan`/`apply` need a live provider (Docker daemon, libvirt, or vmrest) and real network, so they are **not** run in CI. `validate` is the CI gate; `plan`/`apply` run locally where those providers exist.
+> **Why only the Docker stack is fully validated.** `terraform validate`/`tflint` need the provider plugins installed by `init`. The Docker stack uses reliable providers (`kreuzwerker/docker`, `hashicorp/local`) and is the one the team actually `apply`s on the Win10+WSL2+Docker PC, so CI validates it end to end. The alternative full-VM stacks (`terraform-libvirt`, `vmware/terraform-vmrest`) depend on a hypervisor-specific community provider and a live host (KVM, or the VMware `vmrest` daemon); CI **format-checks** them, and you validate them locally where that provider/host exists. `terraform plan`/`apply` always run locally, never in CI.
 
 ## Secrets handling
 

@@ -15,8 +15,9 @@ secrets*
 **/.terraform/
 *.tfstate
 *.tfstate.*
-*.tfvars            # keep real var values (e.g. admin passwords) out of git
-!*.tfvars.example   # ...but DO track example files
+# keep real var values (e.g. admin passwords) out of git, but track example files
+*.tfvars
+!*.tfvars.example
 crash.log
 override.tf
 override.tf.json
@@ -35,3 +36,7 @@ environment/iac/ansible/inventory.docker.ini
 
 # Office temp files
 ~$*
+
+# Local tool output
+*.stackdump
+.qodo/

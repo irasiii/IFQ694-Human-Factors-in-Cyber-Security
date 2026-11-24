@@ -32,8 +32,8 @@ variable "gophish_admin_password" {
 # Host ports published to 127.0.0.1 in WSL so you can browse/screenshot.
 variable "ports" {
   type = object({
-    mailhog_smtp = number
-    mailhog_ui   = number
+    mailhog_smtp  = number
+    mailhog_ui    = number
     gophish_admin = number
     gophish_phish = number
   })

@@ -59,8 +59,8 @@ resource "libvirt_volume" "disk" {
 }
 
 resource "libvirt_cloudinit_disk" "ci" {
-  for_each = local.nodes
-  name     = "ifq694-${each.key}-ci.iso"
+  for_each  = local.nodes
+  name      = "ifq694-${each.key}-ci.iso"
   user_data = <<-EOT
     #cloud-config
     hostname: ${each.key}

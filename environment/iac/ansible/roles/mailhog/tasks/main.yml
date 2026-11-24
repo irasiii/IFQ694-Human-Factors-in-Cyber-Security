@@ -7,8 +7,8 @@
     url: "{{ github_base }}/mailhog/MailHog/releases/download/{{ mailhog_version }}/MailHog_linux_amd64"
     dest: /usr/local/bin/MailHog
     mode: "0755"
-  # If the lab is already isolated, stage the binary in files/ and use
-  # ansible.builtin.copy instead of get_url.
+# If the lab is already isolated, stage the binary in files/ and use
+# ansible.builtin.copy instead of get_url.
 
 - name: Install MailHog systemd unit
   ansible.builtin.template:

@@ -29,8 +29,8 @@ resource "docker_network" "labnet" {
 
 # ---- MailHog (SMTP sink + web inbox) ------------------------------------
 resource "docker_container" "mailhog" {
-  name  = "ifq694-mailhog"
-  image = docker_image.mailhog.image_id
+  name    = "ifq694-mailhog"
+  image   = docker_image.mailhog.image_id
   restart = "unless-stopped"
 
   networks_advanced {
@@ -53,8 +53,8 @@ resource "docker_container" "mailhog" {
 
 # ---- GoPhish (campaigns, relays through MailHog) -------------------------
 resource "docker_container" "gophish" {
-  name  = "ifq694-gophish"
-  image = docker_image.gophish.image_id
+  name    = "ifq694-gophish"
+  image   = docker_image.gophish.image_id
   restart = "unless-stopped"
 
   env = [
