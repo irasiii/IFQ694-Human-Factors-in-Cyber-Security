@@ -127,7 +127,7 @@ If you prefer real VMs over containers, this path builds the lab on **VMware Wor
 
 ### One-time setup
 
-1. **Virtual Network Editor** → confirm **VMnet2** is host-only, `192.168.153.0/24`, **NAT disabled**. Disable DHCP here if required, but never enable NAT. Also ensure `VMAuthdService` (VMware Authorization Service) is not disabled; if it is, run this once in an elevated PowerShell: `Set-Service VMAuthdService -StartupType Manual; Start-Service VMAuthdService`. `VMnetDHCP` and `VMware NAT Service` can stay disabled.
+1. **Virtual Network Editor** → confirm **VMnet2** is host-only, `192.168.153.0/24`, **NAT disabled**. Disable DHCP here if required, but never enable NAT. Also ensure `VMAuthdService` (VMware Authorization Service) is not disabled; if it is, run this once in an elevated PowerShell: `Set-Service VMAuthdService -StartupType Manual; Start-Service VMAuthdService`. `VMnetDHCP` and `VMware NAT Service` can stay disabled. If `vmrun` says "VMware Tools are not running", check with `vmrun -T ws checkToolsState <vmx>`; a soft reset needs Tools, so use `vmrun -T ws reset <vmx> hard` instead and set the guest IPs from the console if needed.
 2. From `environment\iac\vmware`, run `.\lab.ps1 clone` then `.\lab.ps1 prepare`. Full clones land in `D:\k8s\kali\kali.vmx` and `D:\k8s\ubuntu\ubuntu.vmx`, with their VMDKs beside them. `prepare` strips inherited adapters/shares and sets one VMnet2 NIC per clone with a fixed MAC.
 3. In each guest: set the static IP (§3 snippets), with no gateway (VMnet2 has no internet route).
 4. Install/enable `openssh-server` and add your WSL public key (`~/.ssh/id_rsa.pub`) to the guest's `~/.ssh/authorized_keys`.

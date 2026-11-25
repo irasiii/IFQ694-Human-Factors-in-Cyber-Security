@@ -17,6 +17,10 @@ VMnet2 is host-only with no NAT, so the lab has no internet route — MailHog st
 
 > **Boot prerequisite:** `VMAuthdService` (VMware Authorization Service) was **Stopped/Disabled** on this PC, which makes `vmrun start` fail with "VMware Workstation failed to start the VMware Authorization Service." Set it to **Manual** and start it once from an elevated PowerShell: `Set-Service VMAuthdService -StartupType Manual; Start-Service VMAuthdService`. Leave `VMnetDHCP` and `VMware NAT Service` disabled — that matches the isolated, no-NAT lab.
 
+> **Guest Tools caveat:** these cloned images do not always start VMware Tools. `vmrun` guest operations (`captureScreen`, `getGuestIPAddress`, `runProgramInGuest`, soft reset) require Tools to be **running**. Check with `vmrun -T ws checkToolsState <vmx>`. If it reports `installed` but not `running`, use `vmrun -T ws reset <vmx> hard` from the host, then retry. If tools still do not start, set the guest IPs from the VM console and skip automated guest operations.
+
+> **MKS console crash:** this host showed `VMware Workstation unrecoverable error: (mks) ISBRendererComm: Lost connection to mksSandbox` for the Ubuntu clone. Restarting the `vmware.exe` UI process clears the dialog without stopping the VMs (`vmrun -T ws list` still shows them running). If the guest itself hangs, follow with `vmrun -T ws reset <vmx> hard`.
+
 The VMs in `E:\IFQ507` are **VirtualBox** machines (`.vbox` / VirtualBox `.vmdk`), not VMware VMs, so `vmrun` cannot clone them. They are left untouched.
 
 ## Storage layout
