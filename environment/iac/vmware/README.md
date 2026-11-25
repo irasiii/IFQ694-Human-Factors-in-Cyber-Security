@@ -13,13 +13,13 @@ Build the IFQ694 A3 lab as **real VMs** on VMware Workstation Pro, on the isolat
 
 VMnet2 is host-only with no NAT, so the lab has no internet route — MailHog stays a true sink. Two VMs meet the assignment's ≥2-VM floor.
 
-> **Actual host check:** `vmrun -T ws listHostNetworks` currently reports `vmnet2 hostOnly DHCP=true` even though the intended setup is DHCP off. DHCP alone does not provide an internet route, but the lab uses static IPs regardless. If the marker requires DHCP disabled, turn it off in *Edit → Virtual Network Editor* before recording evidence.
+> **Actual host check:** `vmrun -T ws listHostNetworks` still displays `vmnet2 hostOnly DHCP=true` from VMware's cached network database, even though the VMnet2 DHCP block in `C:\ProgramData\VMware\vmnetdhcp.conf` has been commented out (backup: `vmnetdhcp.conf.ifq694.bak`), the `VMnetDHCP` service is **Stopped/Disabled**, and there is **no UDP/67 listener on 192.168.153.1**. No DHCP server can serve that segment. NAT is off and `VMware NAT Service` is also Stopped/Disabled. If your marker wants the GUI flag cleared as well, use *Edit → Virtual Network Editor*; never enable NAT.
 
 > **Boot prerequisite:** `VMAuthdService` (VMware Authorization Service) was **Stopped/Disabled** on this PC, which makes `vmrun start` fail with "VMware Workstation failed to start the VMware Authorization Service." Set it to **Manual** and start it once from an elevated PowerShell: `Set-Service VMAuthdService -StartupType Manual; Start-Service VMAuthdService`. Leave `VMnetDHCP` and `VMware NAT Service` disabled — that matches the isolated, no-NAT lab.
 
 > **Guest Tools caveat:** these cloned images do not always start VMware Tools. `vmrun` guest operations (`captureScreen`, `getGuestIPAddress`, `runProgramInGuest`, soft reset) require Tools to be **running**. Check with `vmrun -T ws checkToolsState <vmx>`. If it reports `installed` but not `running`, use `vmrun -T ws reset <vmx> hard` from the host, then retry. If tools still do not start, set the guest IPs from the VM console and skip automated guest operations.
 
-> **MKS console crash:** this host showed `VMware Workstation unrecoverable error: (mks) ISBRendererComm: Lost connection to mksSandbox` for the Ubuntu clone. Restarting the `vmware.exe` UI process clears the dialog without stopping the VMs (`vmrun -T ws list` still shows them running). If the guest itself hangs, follow with `vmrun -T ws reset <vmx> hard`.
+> **MKS console crash:** this host showed `VMware Workstation unrecoverable error: (mks) ISBRendererComm: Lost connection to mksSandbox` for the Ubuntu clone. The Ubuntu source had `mks.enable3d = "TRUE"` and an 8 GB `svga.graphicsMemoryKB`; `prepare` now forces `mks.enable3d = "FALSE"` and `svga.graphicsMemoryKB = "262144"` to avoid that renderer crash. If it still appears, restart the `vmware.exe` UI process (the VMs keep running), then use `vmrun -T ws reset <vmx> hard` if the guest itself hangs.
 
 The VMs in `E:\IFQ507` are **VirtualBox** machines (`.vbox` / VirtualBox `.vmdk`), not VMware VMs, so `vmrun` cannot clone them. They are left untouched.
 

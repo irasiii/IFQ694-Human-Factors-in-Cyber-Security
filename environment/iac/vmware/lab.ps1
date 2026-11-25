@@ -83,7 +83,10 @@ function Set-SingleVmnet2Nic {
     $_ -notmatch '^ethernet[0-9]+\.' -and
     $_ -notmatch '^sharedFolder' -and
     $_ -notmatch '^checkpoint\.vmState' -and
-    $_ -notmatch '^powerType\.suspend'
+    $_ -notmatch '^powerType\.suspend' -and
+    $_ -notmatch '^mks\.enable3d' -and
+    $_ -notmatch '^svga\.graphicsMemoryKB' -and
+    $_ -notmatch '^vmotion\.svga\.supports3D'
   }
   if ($clean -match '^displayName\s*=') {
     $clean = $clean -replace '^displayName\s*=.*', ('displayName = "' + $Name + '"')
@@ -101,7 +104,9 @@ function Set-SingleVmnet2Nic {
     ('ethernet0.address = "' + $Mac + '"'),
     'ethernet0.pciSlotNumber = "33"',
     'ethernet0.generatedAddressOffset = "0"',
-    'sharedFolder.maxNum = "0"'
+    'sharedFolder.maxNum = "0"',
+    'mks.enable3d = "FALSE"',
+    'svga.graphicsMemoryKB = "262144"'
   )
   Set-Content -LiteralPath $Vmx -Value $clean -Encoding ascii
 }

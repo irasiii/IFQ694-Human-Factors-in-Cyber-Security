@@ -40,7 +40,9 @@ clean = []
 for line in lines:
     if line.startswith('ethernet') and '.' in line.split()[0]:
         continue
-    if line.startswith('sharedFolder') or line.startswith('checkpoint.vmState') or line.startswith('powerType.suspend'):
+    if (line.startswith('sharedFolder') or line.startswith('checkpoint.vmState') or
+            line.startswith('powerType.suspend') or line.startswith('mks.enable3d') or
+            line.startswith('svga.graphicsMemoryKB') or line.startswith('vmotion.svga.supports3D')):
         continue
     if line.startswith('displayName'):
         line = 'displayName = "%s"' % name
@@ -59,6 +61,8 @@ clean += [
     'ethernet0.pciSlotNumber = "33"',
     'ethernet0.generatedAddressOffset = "0"',
     'sharedFolder.maxNum = "0"',
+    'mks.enable3d = "FALSE"',
+    'svga.graphicsMemoryKB = "262144"',
 ]
 with open(path, 'w', encoding='utf-8', newline='\n') as f:
     f.write('\n'.join(clean) + '\n')
