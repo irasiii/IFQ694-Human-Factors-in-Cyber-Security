@@ -47,7 +47,9 @@ vmware/
   lab.sh                   # same, driven from WSL (calls vmrun.exe via /mnt/c)
   terraform-vmrest/        # ADVANCED: Terraform via the Workstation REST API (optional)
 ../ansible/inventory.vmware.ini   # inventory for 192.168.153.x (reuses the shared roles)
+../ansible/group_vars/vmware.yml  # VMnet2 overrides; activates the staged-binary path
 ../ansible/site.yml + roles/      # common, mailhog, gophish, set
+../ansible/files/                 # verified MailHog + GoPhish binaries and VMware SMTP profile template
 ```
 
 ## One-command sequence (PowerShell)
@@ -72,7 +74,9 @@ The clones keep their installed OS and packages. Because the inventory uses fixe
 
 - `kali`: static `192.168.153.10/24`, gateway omitted (no NAT).
 - `ubuntu`: static `192.168.153.20/24`, gateway omitted (no NAT).
-- Enable `openssh-server` in both and add your WSL public key to `~/.ssh/authorized_keys`.
+- Enable `openssh-server` in both and add your WSL public key (`~/.ssh/id_rsa.pub`) to `~/.ssh/authorized_keys`. The inventory uses `irasras` on Ubuntu and `kali` on Kali.
+- For this isolated lab only, install a lab-scoped sudoers file (`/etc/sudoers.d/ifq694-ansible`) granting that user passwordless sudo so Ansible can run non-interactively. Do not commit any guest password.
+- UFW was active on the Ubuntu clone with a default DROP input policy. From the host/WSL, allow the lab subnet: `sudo ufw allow from 192.168.153.0/24 to any port 80 proto tcp` (plus `22`, `1025`, `3333`, `8025`, `8080` as needed), then `sudo ufw reload`. Without port 80, the phish-server check times out from outside the services VM.
 - Prove isolation: `ping 192.168.153.20` succeeds from Kali; `ping 8.8.8.8` fails from both. Screenshot this.
 - Take the `clean-lab-ready` snapshot only after this is verified.
 
@@ -90,14 +94,33 @@ Both guest IPs are now configured persistently and the isolation requirement has
 
 ## What Ansible does
 
-`inventory.vmware.ini` points the shared roles at the VMnet2 IPs:
+`inventory.vmware.ini` points the shared roles at the VMnet2 IPs and includes both VMs in the `[vmware]` parent group:
 
-- `ubuntu` (group `services`) → `roles/mailhog` + `roles/gophish` (systemd services, GoPhish sending profile → MailHog `192.168.153.20:1025`).
-- `kali` (group `attacker`) → `roles/set` (install + verify SET).
+- `ubuntu` (group `services`) → `roles/common` + `roles/mailhog` + `roles/gophish` (systemd services, GoPhish sending profile → MailHog `192.168.153.20:1025`).
+- `kali` (group `attacker`) → `roles/common` + `roles/set` (verify the installed SET package and Apache web root).
 
-After `lab.ps1 up`, finish in the GoPhish UI (`https://192.168.153.20:3333`): change the admin password and confirm the sending profile relays a test into MailHog (`http://192.168.153.20:8025`).
+`group_vars/vmware.yml` holds the VMnet2 overrides and sets `use_staged_binaries: true`. The Docker/Vagrant default remains `false` in `group_vars/all.yml`, so the original build path still uses `get_url` from GitHub and is unchanged. On VMware, the roles copy the verified staged files from `ansible/files/` instead:
 
-> The Ansible roles download the MailHog/GoPhish binaries from GitHub. If the clones no longer have outbound access, either provision over a brief NAT adapter and then switch back to VMnet2-only, or stage the binaries into `ansible/files/`. Isolation is required during campaigns, not during the build.
+| Staged file | Version | SHA-256 |
+|---|---|---|
+| `MailHog_linux_amd64` | v1.0.1 | `E2ED634DED49929F089B20045581955ED217672078FD86082DD7A6C67C5D09C7` |
+| `gophish-v0.12.1-linux-64bit.zip` | 0.12.1 | `44F598C1EEB72C3B08FA73D57049022D96CEA2872283B87A73D21AF78A2C6D47` |
+
+The gophish role also generates a **lab-only self-signed admin certificate** at `/opt/gophish/gophish_admin.crt` / `.key` (mode `0600`) because the isolated guests cannot obtain a public certificate. The browser warning on `https://192.168.153.20:3333` is expected.
+
+After `lab.ps1 up`, finish in the GoPhish UI (`https://192.168.153.20:3333`): change the admin password and confirm the sending profile relays a test into MailHog (`http://192.168.153.20:8025`). A VMnet2-specific profile template is available at `../ansible/files/sending-profile-mailhog.vmware.json` (`name=MailHog (VMnet2 lab)`, `host=192.168.153.20:1025`, fictional `from_address`). For the final check it was created through `/api/smtp/`; the API key was read from the local database in memory and is not stored in the repo.
+
+### Verified provisioning (25 Nov 2026)
+
+`ansible-playbook -i inventory.vmware.ini site.yml` completed with no failed tasks. Post-run checks on the isolated segment:
+
+- MailHog UI loads at `http://192.168.153.20:8025`; SMTP `:1025` is listening.
+- GoPhish admin answers on `https://192.168.153.20:3333` and redirects to `/login`; the phish server answers on `http://192.168.153.20/` (404 until a campaign landing page is configured).
+- Kali's Apache/SET web root returns `HTTP/1.1 200 OK` on `http://192.168.153.10/`.
+- GoPhish `/api/smtp/` created `MailHog (VMnet2 lab)` (HTTP 201), and `/api/util/send_test_email` returned HTTP 200 with `success=true`. MailHog shows two captures: *Default Email from Gophish* and *MailHog provisioning smoke test*.
+- Isolation was re-proved **after** services started: neither guest has a default route; lab pings succeed; `8.8.8.8` is `Network is unreachable` and `https://example.com` cannot resolve.
+
+Evidence: [`../../20261125-2024_vmware-services-verification.txt`](../../20261125-2024_vmware-services-verification.txt), [`../../20261125-2031_vmware-services-followup.txt`](../../20261125-2031_vmware-services-followup.txt), [`../../20261125-2031_vmware-mailhog-inbox.png`](../../20261125-2031_vmware-mailhog-inbox.png), [`../../20261125-2031_vmware-set-web-server.png`](../../20261125-2031_vmware-set-web-server.png).
 
 ## Alternatives
 

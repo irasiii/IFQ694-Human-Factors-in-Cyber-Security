@@ -24,3 +24,8 @@ set_install_dir: /opt/setoolkit
 # Where to fetch binaries. Reachable only during the BUILD phase, while a
 # temporary NAT/management link is up. Campaigns run with this detached.
 github_base: "https://github.com"
+
+# Set to true on fully isolated paths (VMware VMnet2) where guests have no
+# egress. Binaries are staged in ansible/files/ and copied into the guest.
+# Default false keeps the Docker/Vagrant build path unchanged.
+use_staged_binaries: false

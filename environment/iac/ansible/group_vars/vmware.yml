@@ -1,0 +1,11 @@
+---
+# VMware Workstation full-VM path only (isolated VMnet2).
+# Selected by inventory.vmware.ini via the [vmware] parent group.
+
+use_staged_binaries: true
+ansible_python_interpreter: /usr/bin/python3
+fictional_domain: technosinc-fiction.lab
+mailhog_ip: 192.168.153.20
+gophish_ip: 192.168.153.20
+set_ip: 192.168.153.10
+mailhog_bind_ip: 0.0.0.0

@@ -5,8 +5,9 @@
   community.general.timezone:
     name: Australia/Brisbane
   ignore_errors: true
+  when: not (use_staged_binaries | default(false) | bool)
 
-- name: Install baseline tools
+- name: Install baseline tools (connected build path)
   ansible.builtin.package:
     name:
       - curl
@@ -15,6 +16,13 @@
       - netcat-openbsd
       - dnsutils
     state: present
+  when: not (use_staged_binaries | default(false) | bool)
+
+- name: Check baseline tools on the isolated VMware path
+  ansible.builtin.command: >
+    bash -c 'for t in curl wget unzip python3 openssl; do command -v "$t" >/dev/null || exit 1; done'
+  changed_when: false
+  when: use_staged_binaries | default(false) | bool
 
 - name: Add fictional-domain hosts entries (so lures resolve in-lab)
   ansible.builtin.lineinfile:

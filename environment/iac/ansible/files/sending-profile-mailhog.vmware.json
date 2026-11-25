@@ -1,0 +1,10 @@
+{
+  "name": "MailHog (VMnet2 lab)",
+  "interface_type": "SMTP",
+  "from_address": "helpdesk@technosinc-fiction.lab",
+  "host": "192.168.153.20:1025",
+  "username": "",
+  "password": "",
+  "ignore_cert_errors": true,
+  "headers": []
+}

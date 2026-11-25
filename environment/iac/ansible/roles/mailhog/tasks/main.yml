@@ -2,13 +2,19 @@
 # mailhog — install the MailHog catch-all SMTP sink as a systemd service.
 # SMTP on {{ mailhog_smtp_port }}, web inbox on {{ mailhog_ui_port }}.
 
-- name: Download MailHog binary (build phase needs temporary outbound)
+- name: Copy staged MailHog binary (isolated VMware VMnet2 path)
+  ansible.builtin.copy:
+    src: MailHog_linux_amd64
+    dest: /usr/local/bin/MailHog
+    mode: "0755"
+  when: use_staged_binaries | default(false) | bool
+
+- name: Download MailHog binary (connected build path)
   ansible.builtin.get_url:
     url: "{{ github_base }}/mailhog/MailHog/releases/download/{{ mailhog_version }}/MailHog_linux_amd64"
     dest: /usr/local/bin/MailHog
     mode: "0755"
-# If the lab is already isolated, stage the binary in files/ and use
-# ansible.builtin.copy instead of get_url.
+  when: not (use_staged_binaries | default(false) | bool)
 
 - name: Install MailHog systemd unit
   ansible.builtin.template:

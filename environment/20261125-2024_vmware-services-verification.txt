@@ -1,0 +1,170 @@
+﻿IFQ694 A3 VMware services/isolation verification - 20261125-2024
+
+=== HOST: MailHog UI ===
+HTTP/1.1 404 Not Found
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: Wed, 25 Nov 2026 20:24:31 GMT
+Content-Length: 19
+
+
+=== HOST: GoPhish admin (self-signed) ===
+HTTP/1.1 307 Temporary Redirect
+Content-Security-Policy: frame-ancestors 'none';
+Content-Type: text/html; charset=utf-8
+Location: /login?next=%2F
+Set-Cookie: _gorilla_csrf=<redacted>; Expires=Thu, 26 Nov 2026 08:24:31 GMT; Max-Age=43200; HttpOnly; Secure; SameSite
+Vary: Accept-Encoding
+Vary: Cookie
+X-Frame-Options: DENY
+
+=== HOST: GoPhish phish server ===
+curl: (28) Connection timed out after 8009 milliseconds
+
+=== HOST: Kali SET/Apache ===
+HTTP/1.1 200 OK
+Date: Wed, 25 Nov 2026 10:24:39 GMT
+Server: Apache/2.4.62 (Debian)
+Last-Modified: Sun, 25 Aug 2024 04:06:47 GMT
+ETag: "29cd-6207a231c4aba"
+Accept-Ranges: bytes
+Content-Length: 10701
+Vary: Accept-Encoding
+
+=== GUEST: ubuntu ===
+=== DATE ===
+2026-11-26T06:24:41+10:00
+=== HOSTNAME ===
+ubuntu
+=== IP ===
+    inet 127.0.0.1/8 scope host lo
+    inet 192.168.153.20/24 brd 192.168.153.255 scope global noprefixroute ens33
+=== ROUTES ===
+169.254.0.0/16 dev ens33 scope link metric 1000
+192.168.153.0/24 dev ens33 proto kernel scope link src 192.168.153.20 metric 100
+=== DEFAULT ROUTE ===
+NONE (isolated - good)
+=== LAB PING KALI ===
+PING 192.168.153.10 (192.168.153.10) 56(84) bytes of data.
+64 bytes from 192.168.153.10: icmp_seq=1 ttl=64 time=1.10 ms
+64 bytes from 192.168.153.10: icmp_seq=2 ttl=64 time=0.726 ms
+
+--- 192.168.153.10 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 0.726/0.915/1.104/0.189 ms
+=== LAB PING UBUNTU ===
+PING 192.168.153.20 (192.168.153.20) 56(84) bytes of data.
+64 bytes from 192.168.153.20: icmp_seq=1 ttl=64 time=0.045 ms
+64 bytes from 192.168.153.20: icmp_seq=2 ttl=64 time=0.084 ms
+
+--- 192.168.153.20 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1004ms
+rtt min/avg/max/mdev = 0.045/0.064/0.084/0.019 ms
+=== EXTERNAL PING ===
+ping: connect: Network is unreachable
+=== EXTERNAL CURL ===
+curl: (6) Could not resolve host: example.com
+=== LOCAL SERVICES ===
+tcp    LISTEN  0       4096                 *:3333               *:*
+tcp    LISTEN  0       4096                 *:80                 *:*
+tcp    LISTEN  0       4096                 *:1025               *:*
+tcp    LISTEN  0       4096                 *:8025               *:*
+=== HTTP KALI ===
+HTTP/1.1 200 OK
+Date: Wed, 25 Nov 2026 10:24:43 GMT
+Server: Apache/2.4.62 (Debian)
+Last-Modified: Sun, 25 Aug 2024 04:06:47 GMT
+ETag: "29cd-6207a231c4aba"
+Accept-Ranges: bytes
+Content-Length: 10701
+Vary: Accept-Encoding
+Content-Type: text/html
+
+=== MAILHOG UI ===
+HTTP/1.1 404 Not Found
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: Wed, 25 Nov 2026 20:24:43 GMT
+Content-Length: 19
+
+=== GOPHISH ADMIN ===
+HTTP/2 307
+content-security-policy: frame-ancestors 'none';
+content-type: text/html; charset=utf-8
+location: /login?next=%2F
+set-cookie: _gorilla_csrf=<redacted>; Expires=Thu, 26 Nov 2026 08:24:43 GMT; Max-Age=43200; HttpOnly; Secure; SameSite
+vary: Accept-Encoding
+vary: Cookie
+x-frame-options: DENY
+=== GOPHISH PHISH ===
+HTTP/1.1 404 Not Found
+Content-Type: text/plain; charset=utf-8
+Vary: Accept-Encoding
+X-Content-Type-Options: nosniff
+Date: Wed, 25 Nov 2026 20:24:43 GMT
+Content-Length: 19
+
+
+=== GUEST: kali ===
+=== DATE ===
+2026-11-25T04:24:47-06:00
+=== HOSTNAME ===
+kali
+=== IP ===
+    inet 127.0.0.1/8 scope host lo
+    inet 192.168.153.10/24 brd 192.168.153.255 scope global noprefixroute eth0
+=== ROUTES ===
+192.168.153.0/24 dev eth0 proto kernel scope link src 192.168.153.10 metric 100
+=== DEFAULT ROUTE ===
+NONE (isolated - good)
+=== LAB PING KALI ===
+PING 192.168.153.10 (192.168.153.10) 56(84) bytes of data.
+64 bytes from 192.168.153.10: icmp_seq=1 ttl=64 time=0.040 ms
+64 bytes from 192.168.153.10: icmp_seq=2 ttl=64 time=0.046 ms
+
+--- 192.168.153.10 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1011ms
+rtt min/avg/max/mdev = 0.040/0.043/0.046/0.003 ms
+=== LAB PING UBUNTU ===
+PING 192.168.153.20 (192.168.153.20) 56(84) bytes of data.
+64 bytes from 192.168.153.20: icmp_seq=1 ttl=64 time=0.548 ms
+64 bytes from 192.168.153.20: icmp_seq=2 ttl=64 time=0.601 ms
+
+--- 192.168.153.20 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1018ms
+rtt min/avg/max/mdev = 0.548/0.574/0.601/0.026 ms
+=== EXTERNAL PING ===
+ping: connect: Network is unreachable
+=== EXTERNAL CURL ===
+curl: (6) Could not resolve host: example.com
+=== LOCAL SERVICES ===
+tcp   LISTEN 0      511                *:80              *:*
+=== HTTP KALI ===
+HTTP/1.1 200 OK
+Date: Wed, 25 Nov 2026 10:24:49 GMT
+Server: Apache/2.4.62 (Debian)
+Last-Modified: Sun, 25 Aug 2024 04:06:47 GMT
+ETag: "29cd-6207a231c4aba"
+Accept-Ranges: bytes
+Content-Length: 10701
+Vary: Accept-Encoding
+Content-Type: text/html
+
+=== MAILHOG UI ===
+HTTP/1.1 404 Not Found
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: Wed, 25 Nov 2026 20:24:49 GMT
+Content-Length: 19
+
+=== GOPHISH ADMIN ===
+HTTP/2 307
+content-security-policy: frame-ancestors 'none';
+content-type: text/html; charset=utf-8
+location: /login?next=%2F
+set-cookie: _gorilla_csrf=<redacted>; Expires=Thu, 26 Nov 2026 08:24:49 GMT; Max-Age=43200; HttpOnly; Secure; SameSite
+vary: Accept-Encoding
+vary: Cookie
+x-frame-options: DENY
+=== GOPHISH PHISH ===
+curl: (28) Connection timed out after 6002 milliseconds

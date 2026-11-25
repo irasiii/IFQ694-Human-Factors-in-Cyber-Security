@@ -9,11 +9,19 @@
     state: directory
     mode: "0755"
 
-- name: Download GoPhish release (build phase needs temporary outbound)
+- name: Copy staged GoPhish release (isolated VMware VMnet2 path)
+  ansible.builtin.copy:
+    src: gophish-v0.12.1-linux-64bit.zip
+    dest: /tmp/gophish.zip
+    mode: "0644"
+  when: use_staged_binaries | default(false) | bool
+
+- name: Download GoPhish release (connected build path)
   ansible.builtin.get_url:
     url: "{{ github_base }}/gophish/gophish/releases/download/{{ gophish_version }}/gophish-{{ gophish_version }}-linux-64bit.zip"
     dest: /tmp/gophish.zip
     mode: "0644"
+  when: not (use_staged_binaries | default(false) | bool)
 
 - name: Unpack GoPhish
   ansible.builtin.unarchive:
@@ -25,6 +33,28 @@
   ansible.builtin.file:
     path: "{{ gophish_install_dir }}/gophish"
     mode: "0755"
+
+- name: Ensure OpenSSL is available for the lab admin certificate
+  ansible.builtin.package:
+    name: openssl
+    state: present
+  when: use_staged_binaries | default(false) | bool
+
+- name: Generate a lab-only self-signed GoPhish admin certificate
+  ansible.builtin.command: >
+    openssl req -x509 -newkey rsa:2048 -nodes
+    -keyout gophish_admin.key -out gophish_admin.crt
+    -days 365 -subj "/CN={{ fictional_domain }}"
+  args:
+    chdir: "{{ gophish_install_dir }}"
+    creates: "{{ gophish_install_dir }}/gophish_admin.crt"
+  when: use_staged_binaries | default(false) | bool
+
+- name: Protect the lab admin private key
+  ansible.builtin.file:
+    path: "{{ gophish_install_dir }}/gophish_admin.key"
+    mode: "0600"
+  when: use_staged_binaries | default(false) | bool
 
 - name: Write GoPhish config.json (admin + phish servers on lab interface)
   ansible.builtin.template:
