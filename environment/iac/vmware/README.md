@@ -2,7 +2,7 @@
 
 Build the IFQ694 A3 lab as **real VMs** on VMware Workstation Pro, on the isolated **VMnet2** network, then configure them with the same Ansible roles used by the Docker path. This path is additive — the Docker-primary work in `../terraform/` and `../docker/` is unchanged.
 
-> Reference machine: VMware Workstation Pro 17.0.0, `vmrun.exe` at `C:\development\software\VMware\VMware Workstation\vmrun.exe` (not on PATH), host-only **VMnet2 = 192.168.153.0/24** with **NAT off**, fresh full clones under **D:\k8s**, Ansible in **WSL** (`Ubuntu-22.04`).
+> Reference machine: VMware Workstation Pro 17.0.0, `vmrun.exe` at `C:\development\software\VMware\VMware Workstation\vmrun.exe` (not on PATH), host-only **VMnet2 = 192.168.153.0/24** with **NAT off**, full clones under **D:\k8s**, Ansible in **WSL** (`Ubuntu-22.04`).
 
 ## Topology
 
@@ -75,6 +75,18 @@ The clones keep their installed OS and packages. Because the inventory uses fixe
 - Enable `openssh-server` in both and add your WSL public key to `~/.ssh/authorized_keys`.
 - Prove isolation: `ping 192.168.153.20` succeeds from Kali; `ping 8.8.8.8` fails from both. Screenshot this.
 - Take the `clean-lab-ready` snapshot only after this is verified.
+
+### Verified isolation (25 Nov 2026)
+
+Both guest IPs are now configured persistently and the isolation requirement has been checked end to end:
+
+- Kali `eth0` = `192.168.153.10/24`; Ubuntu `ens33` = `192.168.153.20/24`; **neither guest has a default route**.
+- Host ping succeeds to both addresses; ARP shows the intended static MACs `00:50:56:2A:00:0A` and `00:50:56:2A:00:14`.
+- Kali ↔ Ubuntu pings succeed. From each guest, `ping 8.8.8.8` fails with `Network is unreachable`; Ubuntu's `curl https://example.com` also fails with DNS resolution.
+- Both VMX files have exactly one NIC: `custom` → `VMnet2`, static MAC. `VMnetDHCP` and `VMware NAT Service` are Stopped/Disabled, and there is no DHCP listener on `192.168.153.1`.
+- Evidence: [`../../20261125-1435_vmware-network-isolation.png`](../../20261125-1435_vmware-network-isolation.png) and [`../../20261125-1435_vmware-network-isolation.txt`](../../20261125-1435_vmware-network-isolation.txt).
+
+> The `*_EXIT=0` markers in the transcript are an artefact of the guest shell; the empty default-route output and the explicit `Network is unreachable` / DNS error text are the authoritative proof.
 
 ## What Ansible does
 

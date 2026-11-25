@@ -125,6 +125,8 @@ If you prefer real VMs over containers, this path builds the lab on **VMware Wor
 
 **Clone sources:** Kali from `C:\Kali-zSecurity\Kali 2024 x64 Customized by zSecurity v1.0.15.vmx`; Ubuntu from `F:\QUT\vm\ubuntu-20\Ubuntu 64-bit.vmx`. The VMs in `E:\IFQ507` are VirtualBox machines, not VMware VMs, so they are left untouched.
 
+**Verified on 25 Nov 2026:** both static guest IPs are configured; each VM has one `custom → VMnet2` NIC with no default route; Kali ↔ Ubuntu and host ↔ VM pings succeed; `8.8.8.8` and `https://example.com` fail from inside the guests. Host DHCP/NAT services are Stopped/Disabled. Full command transcript: [`20261125-1435_vmware-network-isolation.png`](20261125-1435_vmware-network-isolation.png) / [`.txt`](20261125-1435_vmware-network-isolation.txt).
+
 ### One-time setup
 
 1. **Virtual Network Editor** → confirm **VMnet2** is host-only, `192.168.153.0/24`, **NAT disabled**. Disable DHCP here if required, but never enable NAT. Also ensure `VMAuthdService` (VMware Authorization Service) is not disabled; if it is, run this once in an elevated PowerShell: `Set-Service VMAuthdService -StartupType Manual; Start-Service VMAuthdService`. `VMnetDHCP` and `VMware NAT Service` can stay disabled. If `vmrun` says "VMware Tools are not running", check with `vmrun -T ws checkToolsState <vmx>`; a soft reset needs Tools, so use `vmrun -T ws reset <vmx> hard` instead and set the guest IPs from the console if needed.

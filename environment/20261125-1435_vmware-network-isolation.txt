@@ -1,0 +1,109 @@
+﻿IFQ694 Assignment 3 - VMware full-VM isolated network verification
+Timestamp: 2026-11-25 14:35:18 +10:00
+
+[1] Assignment requirement
+One isolated lab network shared by >=2 VMs (Kali attacker + Ubuntu target/services);
+no NAT, no bridged adapter, no DHCP server, no route to the internet or university network.
+
+[2] VMX NIC configuration (both VMs, one adapter each)
+--- D:\k8s\kali\kali.vmx
+ethernet0.connectionType = "custom"
+ethernet0.vnet = "VMnet2"
+ethernet0.addressType = "static"
+ethernet0.address = "00:50:56:2A:00:0A"
+No NAT / bridged / hostonly adapter lines: PASS
+--- D:\k8s\ubuntu\ubuntu.vmx
+ethernet0.connectionType = "custom"
+ethernet0.vnet = "VMnet2"
+ethernet0.addressType = "static"
+ethernet0.address = "00:50:56:2A:00:14"
+No NAT / bridged / hostonly adapter lines: PASS
+
+[3] Host hypervisor services
+VMnetDHCP: Status=Stopped StartType=Disabled
+VMware NAT Service: Status=Stopped StartType=Disabled
+UDP/67 listener on 192.168.153.1: NONE (PASS)
+Note: vmrun listHostNetworks still shows cached DHCP=true; vmnetdhcp.conf VMnet2 block is commented out.
+
+[4] Host reachability on VMnet2
+ping 192.168.153.10 (Kali):
+
+Pinging 192.168.153.10 with 32 bytes of data:
+Reply from 192.168.153.10: bytes=32 time<1ms TTL=64
+Reply from 192.168.153.10: bytes=32 time<1ms TTL=64
+
+Ping statistics for 192.168.153.10:
+    Packets: Sent = 2, Received = 2, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+ping 192.168.153.20 (Ubuntu):
+
+Pinging 192.168.153.20 with 32 bytes of data:
+Reply from 192.168.153.20: bytes=32 time<1ms TTL=64
+Reply from 192.168.153.20: bytes=32 time<1ms TTL=64
+
+Ping statistics for 192.168.153.20:
+    Packets: Sent = 2, Received = 2, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+arp -a -N 192.168.153.1:
+Interface: 192.168.153.1 --- 0x1f
+  192.168.153.10        00-50-56-2a-00-0a     dynamic   
+  192.168.153.20        00-50-56-2a-00-14     dynamic   
+  192.168.153.255       ff-ff-ff-ff-ff-ff     static    
+
+[5] Kali guest view
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             192.168.153.10/24 fe80::250:56ff:fe2a:a/64 
+192.168.153.0/24 dev eth0 proto kernel scope link src 192.168.153.10 metric 100 
+DEFAULT_ROUTE_START
+DEFAULT_ROUTE_END
+Kali peer ping / egress proof:
+192.168.153.0/24 dev eth0 proto kernel scope link src 192.168.153.10 metric 100 
+ping: connect: Network is unreachable
+PING_EXIT=0
+PING 192.168.153.1 (192.168.153.1) 56(84) bytes of data.
+64 bytes from 192.168.153.1: icmp_seq=1 ttl=128 time=0.745 ms
+64 bytes from 192.168.153.1: icmp_seq=2 ttl=128 time=0.491 ms
+
+--- 192.168.153.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1005ms
+rtt min/avg/max/mdev = 0.491/0.618/0.745/0.127 ms
+GATEWAY_PING_EXIT=0
+PING 192.168.153.20 (192.168.153.20) 56(84) bytes of data.
+64 bytes from 192.168.153.20: icmp_seq=1 ttl=64 time=0.801 ms
+64 bytes from 192.168.153.20: icmp_seq=2 ttl=64 time=1.11 ms
+
+--- 192.168.153.20 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 0.801/0.957/1.114/0.156 ms
+PEER_PING_EXIT=0
+
+[6] Ubuntu guest view
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens33            UP             192.168.153.20/24 fe80::de2d:8d0e:d9af:a96e/64 
+169.254.0.0/16 dev ens33 scope link metric 1000 
+192.168.153.0/24 dev ens33 proto kernel scope link src 192.168.153.20 metric 100 
+DEFAULT_ROUTE_START
+DEFAULT_ROUTE_END
+Ubuntu peer ping / egress proof:
+169.254.0.0/16 dev ens33 scope link metric 1000 
+192.168.153.0/24 dev ens33 proto kernel scope link src 192.168.153.20 metric 100 
+PING 192.168.153.10 (192.168.153.10) 56(84) bytes of data.
+64 bytes from 192.168.153.10: icmp_seq=1 ttl=64 time=2.45 ms
+64 bytes from 192.168.153.10: icmp_seq=2 ttl=64 time=0.729 ms
+
+--- 192.168.153.10 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1003ms
+rtt min/avg/max/mdev = 0.729/1.589/2.450/0.860 ms
+PEER_PING_EXIT=0
+ping: connect: Network is unreachable
+INTERNET_PING_EXIT=0
+curl: (6) Could not resolve host: example.com
+CURL_EXIT=0
+
+[7] Conclusion
+PASS: both VMs have static IPs on VMnet2, reach each other and the VMnet2 host adapter,
+and have no default route. Internet ICMP and HTTPS both fail inside the guests.
+The `*_EXIT=0` markers are unreliable for failed ping/curl on these guests;
+the error text and empty default-route output are the authoritative proof.
