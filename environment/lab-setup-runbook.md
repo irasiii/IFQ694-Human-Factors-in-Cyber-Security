@@ -119,16 +119,18 @@ Prerequisites, per-OS notes and the endpoint table (MailHog `:8025`, GoPhish `:3
 
 If you prefer real VMs over containers, this path builds the lab on **VMware Workstation Pro 17** using your isolated **VMnet2** network and configures it with the same Ansible roles. Config and scripts are in [`environment/iac/vmware/`](iac/vmware/) ([`vmware/README.md`](iac/vmware/README.md)).
 
-**Confirmed setup for this team's PC:** VMware Workstation Pro 17.0.0; `vmrun.exe` at `C:\development\software\VMware\VMware Workstation\vmrun.exe` (not on PATH, so the scripts use the full path); isolated network **VMnet2 = 192.168.153.0/24** (host-only, **NAT off**, DHCP off); fresh VMs under **D:\k8s**; Ansible in WSL.
+**Confirmed setup for this team's PC:** VMware Workstation Pro 17.0.0; `vmrun.exe` at `C:\development\software\VMware\VMware Workstation\vmrun.exe` (not on PATH, so the scripts use the full path); isolated network **VMnet2 = 192.168.153.0/24** (host-only, **NAT off**); full clones under **D:\k8s\<vm>\** with each VM's VMX and disks in the same folder; Ansible in WSL (`Ubuntu-22.04`). A host check currently reports VMnet2 `DHCP=true` even though the intended profile is DHCP off; the guests use static IPs regardless, and DHCP should be disabled in Virtual Network Editor before evidence capture if your marker requires it.
 
 **Topology:** `kali` (SET) at `192.168.153.10`; `ubuntu` (GoPhish + MailHog, doubles as the victim workstation) at `192.168.153.20`. No NAT on VMnet2 → no internet route → MailHog stays a true sink.
 
-### One-time setup (VMware GUI)
+**Clone sources:** Kali from `C:\Kali-zSecurity\Kali 2024 x64 Customized by zSecurity v1.0.15.vmx`; Ubuntu from `F:\QUT\vm\ubuntu-20\Ubuntu 64-bit.vmx`. The VMs in `E:\IFQ507` are VirtualBox machines, not VMware VMs, so they are left untouched.
 
-1. **Virtual Network Editor** → confirm **VMnet2** is host-only, `192.168.153.0/24`, **NAT disabled**, DHCP disabled.
-2. Build two **fresh** VMs under `D:\k8s` (`kali`, `ubuntu`). Remove the old k8s VMs first if you're reclaiming the space.
-3. For each VM, set the **only** network adapter to **Custom → VMnet2** (no NAT/bridged).
-4. In each guest: set the static IP (§3 snippets), `sudo apt install -y openssh-server`, and add your WSL public key (`~/.ssh/id_rsa.pub`) to the guest's `~/.ssh/authorized_keys`.
+### One-time setup
+
+1. **Virtual Network Editor** → confirm **VMnet2** is host-only, `192.168.153.0/24`, **NAT disabled**. Disable DHCP here if required, but never enable NAT. Also ensure `VMAuthdService` (VMware Authorization Service) is not disabled; if it is, run this once in an elevated PowerShell: `Set-Service VMAuthdService -StartupType Manual; Start-Service VMAuthdService`. `VMnetDHCP` and `VMware NAT Service` can stay disabled.
+2. From `environment\iac\vmware`, run `.\lab.ps1 clone` then `.\lab.ps1 prepare`. Full clones land in `D:\k8s\kali\kali.vmx` and `D:\k8s\ubuntu\ubuntu.vmx`, with their VMDKs beside them. `prepare` strips inherited adapters/shares and sets one VMnet2 NIC per clone with a fixed MAC.
+3. In each guest: set the static IP (§3 snippets), with no gateway (VMnet2 has no internet route).
+4. Install/enable `openssh-server` and add your WSL public key (`~/.ssh/id_rsa.pub`) to the guest's `~/.ssh/authorized_keys`.
 5. Prove isolation (`ping 8.8.8.8` fails, `ping 192.168.153.20` works) and screenshot it.
 6. Snapshot each VM as `clean-lab-ready`.
 
@@ -136,7 +138,9 @@ If you prefer real VMs over containers, this path builds the lab on **VMware Wor
 
 ```powershell
 # PowerShell, from environment\iac\vmware
-.\lab.ps1 up         # start both VMs (vmrun, full path), wait for SSH, run Ansible in WSL
+.\lab.ps1 clone      # full-clone both source VMs into D:\k8s\<vm>\
+.\lab.ps1 prepare    # one VMnet2 NIC per clone; strip inherited shares
+.\lab.ps1 up         # prepare, start both VMs, wait for SSH, run Ansible in WSL
 .\lab.ps1 snapshot   # snapshot both as clean-lab-ready
 .\lab.ps1 status     # list running VMs
 .\lab.ps1 down

@@ -105,7 +105,7 @@ ansible-playbook -i localhost, -c local set-wsl.yml --ask-become-pass
 
 ## VMware Workstation Pro path (full VMs)
 
-If you'd rather run real VMs on **VMware Workstation Pro** (you have 17.0.0) on your isolated **VMnet2** network, use **`vmware/`** — `lab.ps1` drives the VM lifecycle with `vmrun` (full path, since it's not on PATH) and runs the **same Ansible roles** against two fresh VMs (Kali `.10` for SET, Ubuntu `.20` for GoPhish+MailHog) on `192.168.153.0/24`. Full steps and the one-time GUI setup are in [`vmware/README.md`](vmware/README.md). A Terraform-via-vmrest option is included there as an advanced alternative.
+If you'd rather run real VMs on **VMware Workstation Pro** (you have 17.0.0) on your isolated **VMnet2** network, use **`vmware/`** — `lab.ps1` full-clones your existing Kali and Ubuntu VMs into `D:\k8s\<vm>\`, sets one VMnet2 NIC per clone, and runs the **same Ansible roles** (Kali `.10` for SET, Ubuntu `.20` for GoPhish+MailHog) on `192.168.153.0/24`. Full steps, clone sources and the one-time guest setup are in [`vmware/README.md`](vmware/README.md). A Terraform-via-vmrest option is included there as an advanced alternative.
 
 ## Alternatives (documented, not the default here)
 

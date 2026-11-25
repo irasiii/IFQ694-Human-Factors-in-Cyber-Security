@@ -1,56 +1,76 @@
 # VMware Workstation Pro build path (full VMs)
 
-Build the IFQ694 A3 lab as **real VMs** on VMware Workstation Pro, on your isolated **VMnet2** network, then configure them with the same Ansible roles used elsewhere. Artifacts only — review and run them yourself inside your lab.
+Build the IFQ694 A3 lab as **real VMs** on VMware Workstation Pro, on the isolated **VMnet2** network, then configure them with the same Ansible roles used by the Docker path. This path is additive — the Docker-primary work in `../terraform/` and `../docker/` is unchanged.
 
-> Reference machine: **VMware Workstation Pro 17.0.0**, `vmrun.exe` at `C:\development\software\VMware\VMware Workstation\vmrun.exe` (not on PATH), isolated network **VMnet2 = 192.168.153.0/24** (host-only, **NAT off**, DHCP off), fresh VMs built under **D:\k8s**, Ansible installed in **WSL**.
+> Reference machine: VMware Workstation Pro 17.0.0, `vmrun.exe` at `C:\development\software\VMware\VMware Workstation\vmrun.exe` (not on PATH), host-only **VMnet2 = 192.168.153.0/24** with **NAT off**, fresh full clones under **D:\k8s**, Ansible in **WSL** (`Ubuntu-22.04`).
 
 ## Topology
 
-| VM | Role | IP (VMnet2) | Tools |
-|---|---|---|---|
-| `kali` | Attacker | 192.168.153.10 | SET |
-| `ubuntu` | Services + victim | 192.168.153.20 | GoPhish, MailHog (also the browser that opens lures) |
+| VM | Role | Static IP (VMnet2) | Source VMX | Clone VMX |
+|---|---|---|---|---|
+| `kali` | Attacker / SET | 192.168.153.10 | `C:\Kali-zSecurity\Kali 2024 x64 Customized by zSecurity v1.0.15.vmx` | `D:\k8s\kali\kali.vmx` |
+| `ubuntu` | Services + victim: GoPhish, MailHog | 192.168.153.20 | `F:\QUT\vm\ubuntu-20\Ubuntu 64-bit.vmx` | `D:\k8s\ubuntu\ubuntu.vmx` |
 
-VMnet2 has no NAT, so the lab has **no internet route** — MailHog stays a true sink. (Add a dedicated `target1` at .30 later if you want a separate victim box; two VMs already meets the assignment's ≥2-VM floor.)
+VMnet2 is host-only with no NAT, so the lab has no internet route — MailHog stays a true sink. Two VMs meet the assignment's ≥2-VM floor.
+
+> **Actual host check:** `vmrun -T ws listHostNetworks` currently reports `vmnet2 hostOnly DHCP=true` even though the intended setup is DHCP off. DHCP alone does not provide an internet route, but the lab uses static IPs regardless. If the marker requires DHCP disabled, turn it off in *Edit → Virtual Network Editor* before recording evidence.
+
+> **Boot prerequisite:** `VMAuthdService` (VMware Authorization Service) was **Stopped/Disabled** on this PC, which makes `vmrun start` fail with "VMware Workstation failed to start the VMware Authorization Service." Set it to **Manual** and start it once from an elevated PowerShell: `Set-Service VMAuthdService -StartupType Manual; Start-Service VMAuthdService`. Leave `VMnetDHCP` and `VMware NAT Service` disabled — that matches the isolated, no-NAT lab.
+
+The VMs in `E:\IFQ507` are **VirtualBox** machines (`.vbox` / VirtualBox `.vmdk`), not VMware VMs, so `vmrun` cannot clone them. They are left untouched.
+
+## Storage layout
+
+Each cloned VM is self-contained in one folder — VMX, VMDKs, NVRAM and snapshots stay together:
+
+```text
+D:\k8s\
+  kali\
+    kali.vmx
+    ...vmdk files...
+  ubuntu\
+    ubuntu.vmx
+    ...vmdk files...
+```
+
+`prepare` rewrites each clone's network to a **single** NIC on `VMnet2`, removes inherited NAT/host-only adapters and stale shared folders, assigns fixed MAC addresses, and clears stale `.lck` / `.vmem` / `.nvram` files. Source VMs are never modified.
 
 ## Files
 
-```
+```text
 vmware/
-  lab.ps1                  # PowerShell: start/stop/snapshot VMs (full vmrun path) + run Ansible in WSL
+  lab.ps1                  # PowerShell: clone/prepare/start/snapshot/revert + run Ansible in WSL
   lab.sh                   # same, driven from WSL (calls vmrun.exe via /mnt/c)
   terraform-vmrest/        # ADVANCED: Terraform via the Workstation REST API (optional)
 ../ansible/inventory.vmware.ini   # inventory for 192.168.153.x (reuses the shared roles)
 ../ansible/site.yml + roles/      # common, mailhog, gophish, set
 ```
 
-## One-time setup (in the VMware GUI)
+## One-command sequence (PowerShell)
 
-1. **Confirm VMnet2** in *Edit → Virtual Network Editor*: host-only, subnet `192.168.153.0/24`, **NAT disabled**, DHCP disabled (static IPs).
-2. **Build two fresh VMs** under `D:\k8s` (`kali`, `ubuntu`). Remove your old k8s VMs first if you're reusing the space.
-3. For **each** VM: set the **only** network adapter to *Custom → VMnet2*. No NAT/bridged adapter.
-4. Install the OS, then in the guest:
-   - set the static IP (netplan for Ubuntu, `/etc/network/interfaces.d/` for Kali — snippets in the main runbook §3),
-   - `sudo apt install -y openssh-server`,
-   - add your WSL public key (`~/.ssh/id_rsa.pub`) to the guest user's `~/.ssh/authorized_keys`.
-5. Prove isolation from each guest (`ping 8.8.8.8` must fail; `ping 192.168.153.20` must work) and screenshot it.
-6. Snapshot each VM as `clean-lab-ready`.
-
-## One command
-
-From **PowerShell**, in `environment\iac\vmware`:
+From `environment\iac\vmware`:
 
 ```powershell
-.\lab.ps1 up         # starts both VMs, waits for SSH, runs Ansible in WSL
+.\lab.ps1 clone     # full-clone both source VMs into D:\k8s\<name>\
+.\lab.ps1 prepare   # one VMnet2 NIC per clone; strip inherited shared folders
+.\lab.ps1 up        # prepare, start both VMs, wait for SSH, run Ansible in WSL
 .\lab.ps1 status
-.\lab.ps1 snapshot   # snapshot both as clean-lab-ready
+.\lab.ps1 snapshot  # snapshot both as clean-lab-ready
 .\lab.ps1 revert
 .\lab.ps1 down
 ```
 
-Edit the paths at the top of `lab.ps1` if your VMX files aren't at `D:\k8s\<name>\<name>.vmx` or your WSL distro isn't `Ubuntu-22.04`. The script references the full `vmrun.exe` path because it isn't on PATH.
+Prefer WSL? Use `./lab.sh clone|prepare|up|status|snapshot|revert` instead.
 
-Prefer to drive everything from WSL? Use `./lab.sh up` instead (it calls `vmrun.exe` via `/mnt/c/...`).
+## One-time guest setup before `up`
+
+The clones keep their installed OS and packages. Because the inventory uses fixed addresses, set the guest IPs once inside each VM:
+
+- `kali`: static `192.168.153.10/24`, gateway omitted (no NAT).
+- `ubuntu`: static `192.168.153.20/24`, gateway omitted (no NAT).
+- Enable `openssh-server` in both and add your WSL public key to `~/.ssh/authorized_keys`.
+- Prove isolation: `ping 192.168.153.20` succeeds from Kali; `ping 8.8.8.8` fails from both. Screenshot this.
+- Take the `clean-lab-ready` snapshot only after this is verified.
 
 ## What Ansible does
 
@@ -61,7 +81,7 @@ Prefer to drive everything from WSL? Use `./lab.sh up` instead (it calls `vmrun.
 
 After `lab.ps1 up`, finish in the GoPhish UI (`https://192.168.153.20:3333`): change the admin password and confirm the sending profile relays a test into MailHog (`http://192.168.153.20:8025`).
 
-> The Ansible roles download the MailHog/GoPhish binaries from GitHub. Do that **while the VM still has temporary outbound** (e.g. provision over a brief NAT adapter, or stage the binaries into `ansible/files/`), **then** switch to VMnet2-only for the campaigns. Isolation is required during campaigns, not during the build.
+> The Ansible roles download the MailHog/GoPhish binaries from GitHub. If the clones no longer have outbound access, either provision over a brief NAT adapter and then switch back to VMnet2-only, or stage the binaries into `ansible/files/`. Isolation is required during campaigns, not during the build.
 
 ## Alternatives
 
