@@ -1,0 +1,84 @@
+=== host discovery ===
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-09 02:46 UTC
+Nmap scan report for 172.30.0.10
+Host is up (0.0000090s latency).
+MAC Address: AE:B0:C5:F9:94:52 (Unknown)
+Nmap scan report for 172.30.0.20
+Host is up (0.000021s latency).
+MAC Address: 36:B3:58:18:48:2D (Unknown)
+Nmap scan report for 172.30.0.1
+Host is up.
+Nmap done: 256 IP addresses (3 hosts up) scanned in 1.88 seconds
+
+=== service/version scan of discovered lab hosts ===
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-09 02:46 UTC
+Nmap scan report for 172.30.0.10
+Host is up (0.0000060s latency).
+
+PORT     STATE  SERVICE        VERSION
+25/tcp   closed smtp
+80/tcp   open   http           Gophish httpd
+443/tcp  closed https
+1025/tcp closed NFS-or-IIS
+3333/tcp open   ssl/dec-notes?
+8025/tcp closed ca-audit-da
+8080/tcp closed http-proxy
+1 service unrecognized despite returning data. If you know the service/version, please submit the following fingerprint at https://nmap.org/cgi-bin/submit.cgi?new-service :
+SF-Port3333-TCP:V=7.94SVN%T=SSL%I=7%D=12/9%Time=6B18C121%P=x86_64-pc-linux
+SF:-gnu%r(GenericLines,67,"HTTP/1\.1\x20400\x20Bad\x20Request\r\nContent-T
+SF:ype:\x20text/plain;\x20charset=utf-8\r\nConnection:\x20close\r\n\r\n400
+SF:\x20Bad\x20Request")%r(GetRequest,23E,"HTTP/1\.0\x20307\x20Temporary\x2
+SF:0Redirect\r\nContent-Security-Policy:\x20frame-ancestors\x20'none';\r\n
+SF:Content-Type:\x20text/html;\x20charset=utf-8\r\nLocation:\x20/login\?ne
+SF:xt=%2F\r\nSet-Cookie:\x20_gorilla_csrf=MTc5Njc4NDQxN3xJazEzY1VVMGN5OHlZ
+SF:MVZSU21aTlJ6VmpaMWs0ZVZoQ05qTm1aR00xWTFscFVrVkhhVkJ0UlhsbFpuYzlJZ289fKm
+SF:yeww4zAUm5GAg3uIK27fGBkbCtC2OYBBXdc42rh99;\x20Expires=Wed,\x2009\x20Dec
+SF:\x202026\x2014:46:57\x20GMT;\x20Max-Age=43200;\x20HttpOnly;\x20Secure;\
+SF:x20SameSite\r\nVary:\x20Accept-Encoding\r\nVary:\x20Cookie\r\nX-Frame-O
+SF:ptions:\x20DENY\r\nDate:\x20Wed,\x2009\x20Dec\x202026\x2002:46:57\x20GM
+SF:T\r\nContent-Length:\x2051\r\n\r\n<a\x20href=\"/login\?next=%2F\">Tempo
+SF:rary\x20Redirect</a>\.\n\n")%r(HTTPOptions,1E2,"HTTP/1\.0\x20307\x20Tem
+SF:porary\x20Redirect\r\nContent-Security-Policy:\x20frame-ancestors\x20'n
+SF:one';\r\nLocation:\x20/login\?next=%2F\r\nSet-Cookie:\x20_gorilla_csrf=
+SF:MTc5Njc4NDQxN3xJa2xHY0hSbFRXaE5URmhpVFhwU1luZ3dhVEYyTVhvclR6Um9SRzlzY3p
+SF:WdWQycEhaa2RDWVhFeWIyTTlJZ289fAMeheFmCs17CXs6lplP5dOZorTfErDpXm53gHxcJI
+SF:Db;\x20Expires=Wed,\x2009\x20Dec\x202026\x2014:46:57\x20GMT;\x20Max-Age
+SF:=43200;\x20HttpOnly;\x20Secure;\x20SameSite\r\nVary:\x20Accept-Encoding
+SF:\r\nVary:\x20Cookie\r\nX-Frame-Options:\x20DENY\r\nDate:\x20Wed,\x2009\
+SF:x20Dec\x202026\x2002:46:57\x20GMT\r\nContent-Length:\x200\r\n\r\n")%r(R
+SF:TSPRequest,67,"HTTP/1\.1\x20400\x20Bad\x20Request\r\nContent-Type:\x20t
+SF:ext/plain;\x20charset=utf-8\r\nConnection:\x20close\r\n\r\n400\x20Bad\x
+SF:20Request")%r(Help,67,"HTTP/1\.1\x20400\x20Bad\x20Request\r\nContent-Ty
+SF:pe:\x20text/plain;\x20charset=utf-8\r\nConnection:\x20close\r\n\r\n400\
+SF:x20Bad\x20Request")%r(SSLSessionReq,67,"HTTP/1\.1\x20400\x20Bad\x20Requ
+SF:est\r\nContent-Type:\x20text/plain;\x20charset=utf-8\r\nConnection:\x20
+SF:close\r\n\r\n400\x20Bad\x20Request")%r(TerminalServerCookie,67,"HTTP/1\
+SF:.1\x20400\x20Bad\x20Request\r\nContent-Type:\x20text/plain;\x20charset=
+SF:utf-8\r\nConnection:\x20close\r\n\r\n400\x20Bad\x20Request");
+MAC Address: AE:B0:C5:F9:94:52 (Unknown)
+
+Nmap scan report for 172.30.0.20
+Host is up (0.000019s latency).
+
+PORT     STATE  SERVICE    VERSION
+25/tcp   closed smtp
+80/tcp   closed http
+443/tcp  closed https
+1025/tcp open   smtp
+3333/tcp closed dec-notes
+8025/tcp open   http       Golang net/http server (Go-IPFS json-rpc or InfluxDB API)
+8080/tcp closed http-proxy
+1 service unrecognized despite returning data. If you know the service/version, please submit the following fingerprint at https://nmap.org/cgi-bin/submit.cgi?new-service :
+SF-Port1025-TCP:V=7.94SVN%I=7%D=12/9%Time=6B18C117%P=x86_64-pc-linux-gnu%r
+SF:(NULL,23,"220\x20mailhog\.example\x20ESMTP\x20MailHog\r\n")%r(GenericLi
+SF:nes,57,"220\x20mailhog\.example\x20ESMTP\x20MailHog\r\n500\x20Unrecogni
+SF:sed\x20command\r\n500\x20Unrecognised\x20command\r\n")%r(GetRequest,57,
+SF:"220\x20mailhog\.example\x20ESMTP\x20MailHog\r\n500\x20Unrecognised\x20
+SF:command\r\n500\x20Unrecognised\x20command\r\n")%r(Hello,4F,"220\x20mail
+SF:hog\.example\x20ESMTP\x20MailHog\r\n250-Hello\x20\r\n250-PIPELINING\r\n
+SF:250\x20AUTH\x20PLAIN\r\n")%r(Help,3D,"220\x20mailhog\.example\x20ESMTP\
+SF:x20MailHog\r\n500\x20Unrecognised\x20command\r\n");
+MAC Address: 36:B3:58:18:48:2D (Unknown)
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 2 IP addresses (2 hosts up) scanned in 97.07 seconds

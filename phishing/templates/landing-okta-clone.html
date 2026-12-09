@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harbourline SSO — Sign in</title>
+<style>
+ body{font-family:'Segoe UI',Arial,sans-serif;background:#f6f7fb;margin:0;color:#1d2a4d}
+ .wrap{max-width:380px;margin:60px auto;background:#fff;border:1px solid #e3e6ef;border-radius:8px;padding:32px 34px;box-shadow:0 4px 18px rgba(16,42,120,.08)}
+ .brand{text-align:center;margin-bottom:8px}
+ .brand .logo{display:inline-block;width:42px;height:42px;background:#00297a;border-radius:8px;color:#fff;font-weight:700;line-height:42px;font-size:20px}
+ h1{font-size:18px;text-align:center;margin:14px 0 2px}
+ .sub{text-align:center;color:#6b7280;font-size:13px;margin-bottom:22px}
+ label{display:block;font-size:13px;margin:12px 0 4px;font-weight:600}
+ input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #c7ccdb;border-radius:5px;font-size:14px}
+ button{width:100%;margin-top:20px;background:#00297a;color:#fff;border:0;padding:12px;border-radius:5px;font-size:15px;cursor:pointer}
+ .foot{text-align:center;color:#9aa1b2;font-size:11px;margin-top:18px}
+</style></head>
+<body>
+ <div class="wrap">
+  <div class="brand"><span class="logo">H</span></div>
+  <h1>Sign in to Harbourline</h1>
+  <div class="sub">login.harbourline.io &middot; single sign-on</div>
+  <form method="post" action="">
+   <label>Username</label>
+   <input type="text" name="username" placeholder="first.last@harbourline.io" autofocus>
+   <label>Password</label>
+   <input type="password" name="password" placeholder="Password">
+   <button type="submit">Sign in</button>
+  </form>
+  <div class="foot">Harbourline Technologies Pty Ltd &mdash; "Keeping cargo moving."</div>
+ </div>
+</body></html>

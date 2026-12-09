@@ -1,0 +1,9 @@
+Campaign 1 — Mailbox-full (generic)
+  Sent=2 Opened=2 Clicked=1 SubmittedData=0
+    - Tom Castellano <tom.castellano@harbourline.io> [Client Services Coordinator] status=Clicked Link
+    - Sam Whitfield <sam.whitfield@harbourline.io> [Junior Developer] status=Email Opened
+
+Campaign 2 — Okta spear-phish (Aaron Fenwick)
+  Sent=1 Opened=2 Clicked=2 SubmittedData=1
+    - Aaron Fenwick <aaron.fenwick@harbourline.io> [IT & Infrastructure Manager] status=Submitted Data
+

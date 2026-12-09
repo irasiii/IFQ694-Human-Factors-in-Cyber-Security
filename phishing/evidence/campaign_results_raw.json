@@ -1,0 +1,221 @@
+[
+  {
+    "id": 1,
+    "name": "Campaign 1 \u2014 Mailbox-full (generic)",
+    "created_date": "2026-12-09T02:42:14.515003173Z",
+    "launch_date": "2026-12-09T02:42:14Z",
+    "send_by_date": "0001-01-01T00:00:00Z",
+    "completed_date": "0001-01-01T00:00:00Z",
+    "template": {
+      "id": 1,
+      "name": "Campaign 1 \u2014 M365 mailbox full (generic)",
+      "envelope_sender": "",
+      "subject": "[Action required] Your Harbourline mailbox is almost full",
+      "text": "Your Harbourline mailbox is almost full. Re-verify: {{.URL}}",
+      "html": "<!-- GoPhish email template \u2014 Campaign 1 (GENERIC)\n     Lure: M365 mailbox storage warning. Principles: urgency + social proof + fear.\n     Targets: Tom Castellano, Sam Whitfield (and broad list).\n     Sender (GoPhish): \"Harbourline IT\" <it-support@harbourline.io>\n     Subject: [Action required] Your Harbourline mailbox is almost full\n     Relays via MailHog. Landing page: SET/GoPhish clone of login.harbourline.io -->\n<table width=\"100%\" style=\"font-family:Segoe UI,Arial,sans-serif;color:#222\">\n  <tr><td>\n    <p>Hi {{.FirstName}},</p>\n    <p>Your Harbourline mailbox (<strong>{{.Email}}</strong>) has reached\n       <strong>98% of its storage limit</strong>. Once full, you will stop receiving\n       new email, including client messages.</p>\n    <p><strong>12 colleagues</strong> have already re-verified their accounts to\n       receive their extra 5&nbsp;GB. To keep your mailbox active, please re-verify\n       within <strong>24 hours</strong>:</p>\n    <p style=\"text-align:center\">\n      <a href=\"{{.URL}}\" style=\"background:#0b5fff;color:#fff;padding:12px 22px;\n         text-decoration:none;border-radius:4px\">Re-verify my mailbox</a></p>\n    <p style=\"font-size:12px;color:#666\">If the button does not work, copy this link:\n       {{.URL}}</p>\n    <hr style=\"border:none;border-top:1px solid #ddd\">\n    <p style=\"font-size:12px;color:#888\">Harbourline Technologies Pty Ltd \u2014\n       \"Keeping cargo moving.\" \u00b7 Brisbane \u00b7 Melbourne<br>\n       This is an automated message from Harbourline IT.</p>\n    {{.Tracker}}\n  </td></tr>\n</table>\n",
+      "modified_date": "2026-12-09T02:41:53.443319452Z",
+      "attachments": []
+    },
+    "page": {
+      "id": 1,
+      "name": "Harbourline SSO clone (login.harbourline.io)",
+      "html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"/>\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/>\n<title>Harbourline SSO \u2014 Sign in</title>\n<style>\n body{font-family:'Segoe UI',Arial,sans-serif;background:#f6f7fb;margin:0;color:#1d2a4d}\n .wrap{max-width:380px;margin:60px auto;background:#fff;border:1px solid #e3e6ef;border-radius:8px;padding:32px 34px;box-shadow:0 4px 18px rgba(16,42,120,.08)}\n .brand{text-align:center;margin-bottom:8px}\n .brand .logo{display:inline-block;width:42px;height:42px;background:#00297a;border-radius:8px;color:#fff;font-weight:700;line-height:42px;font-size:20px}\n h1{font-size:18px;text-align:center;margin:14px 0 2px}\n .sub{text-align:center;color:#6b7280;font-size:13px;margin-bottom:22px}\n label{display:block;font-size:13px;margin:12px 0 4px;font-weight:600}\n input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #c7ccdb;border-radius:5px;font-size:14px}\n button{width:100%;margin-top:20px;background:#00297a;color:#fff;border:0;padding:12px;border-radius:5px;font-size:15px;cursor:pointer}\n .foot{text-align:center;color:#9aa1b2;font-size:11px;margin-top:18px}\n</style></head>\n<body>\n <div class=\"wrap\">\n  <div class=\"brand\"><span class=\"logo\">H</span></div>\n  <h1>Sign in to Harbourline</h1>\n  <div class=\"sub\">login.harbourline.io \u00b7 single sign-on</div>\n  <form method=\"post\" action=\"\">\n   <label>Username</label>\n   <input type=\"text\" name=\"username\" placeholder=\"first.last@harbourline.io\" autofocus=\"\"/>\n   <label>Password</label>\n   <input type=\"password\" name=\"password\" placeholder=\"Password\"/>\n   <button type=\"submit\">Sign in</button>\n  </form>\n  <div class=\"foot\">Harbourline Technologies Pty Ltd \u2014 &#34;Keeping cargo moving.&#34;</div>\n </div>\n\n</body></html>",
+      "capture_credentials": true,
+      "capture_passwords": true,
+      "redirect_url": "https://login.harbourline.io/",
+      "modified_date": "2026-12-09T02:41:53.434198108Z"
+    },
+    "status": "In progress",
+    "results": [
+      {
+        "id": "XjBYKnY",
+        "status": "Clicked Link",
+        "ip": "172.30.0.1",
+        "latitude": 0,
+        "longitude": 0,
+        "send_date": "2026-12-09T02:42:14.52218718Z",
+        "reported": false,
+        "modified_date": "2026-12-09T02:42:41.916068508Z",
+        "email": "tom.castellano@harbourline.io",
+        "first_name": "Tom",
+        "last_name": "Castellano",
+        "position": "Client Services Coordinator"
+      },
+      {
+        "id": "JOlr60c",
+        "status": "Email Opened",
+        "ip": "172.30.0.1",
+        "latitude": 0,
+        "longitude": 0,
+        "send_date": "2026-12-09T02:42:14.528981431Z",
+        "reported": false,
+        "modified_date": "2026-12-09T02:42:41.921156463Z",
+        "email": "sam.whitfield@harbourline.io",
+        "first_name": "Sam",
+        "last_name": "Whitfield",
+        "position": "Junior Developer"
+      }
+    ],
+    "timeline": [
+      {
+        "campaign_id": 1,
+        "email": "",
+        "time": "2026-12-09T02:42:14.51649392Z",
+        "message": "Campaign Created",
+        "details": ""
+      },
+      {
+        "campaign_id": 1,
+        "email": "tom.castellano@harbourline.io",
+        "time": "2026-12-09T02:42:14.52218718Z",
+        "message": "Email Sent",
+        "details": ""
+      },
+      {
+        "campaign_id": 1,
+        "email": "sam.whitfield@harbourline.io",
+        "time": "2026-12-09T02:42:14.528981431Z",
+        "message": "Email Sent",
+        "details": ""
+      },
+      {
+        "campaign_id": 1,
+        "email": "tom.castellano@harbourline.io",
+        "time": "2026-12-09T02:42:40.911147975Z",
+        "message": "Email Opened",
+        "details": "{\"payload\":{\"rid\":[\"XjBYKnY\"]},\"browser\":{\"address\":\"172.30.0.1\",\"user-agent\":\"Mozilla/5.0 (Windows NT 10.0)\"}}"
+      },
+      {
+        "campaign_id": 1,
+        "email": "tom.castellano@harbourline.io",
+        "time": "2026-12-09T02:42:41.916068508Z",
+        "message": "Clicked Link",
+        "details": "{\"payload\":{\"rid\":[\"XjBYKnY\"]},\"browser\":{\"address\":\"172.30.0.1\",\"user-agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"}}"
+      },
+      {
+        "campaign_id": 1,
+        "email": "sam.whitfield@harbourline.io",
+        "time": "2026-12-09T02:42:41.921156463Z",
+        "message": "Email Opened",
+        "details": "{\"payload\":{\"rid\":[\"JOlr60c\"]},\"browser\":{\"address\":\"172.30.0.1\",\"user-agent\":\"Mozilla/5.0 (Windows NT 10.0)\"}}"
+      }
+    ],
+    "smtp": {
+      "id": 1,
+      "interface_type": "SMTP",
+      "name": "MailHog relay \u2014 Harbourline IT",
+      "host": "172.30.0.20:1025",
+      "from_address": "it-support@harbourline.io",
+      "ignore_cert_errors": true,
+      "headers": [],
+      "modified_date": "2026-12-09T02:42:14.491329207Z"
+    },
+    "url": "http://172.30.0.10"
+  },
+  {
+    "id": 2,
+    "name": "Campaign 2 \u2014 Okta spear-phish (Aaron Fenwick)",
+    "created_date": "2026-12-09T02:42:14.52659362Z",
+    "launch_date": "2026-12-09T02:42:14Z",
+    "send_by_date": "0001-01-01T00:00:00Z",
+    "completed_date": "0001-01-01T00:00:00Z",
+    "template": {
+      "id": 2,
+      "name": "Campaign 2 \u2014 Okta admin sign-in (spear)",
+      "envelope_sender": "",
+      "subject": "[Okta] Unusual admin sign-in on your Harbourline SSO account",
+      "text": "Unusual admin sign-in detected. Re-authenticate: {{.URL}}",
+      "html": "<!-- GoPhish email template \u2014 Campaign 2 (SPEAR-PHISH, high-value target)\n     Target: Aaron Fenwick, IT & Infrastructure Manager.\n     Lure: impersonated Okta/SSO security alert + helpdesk authority.\n     Principles: authority + urgency + familiarity (insider-supplied footer/wording).\n     Sender (GoPhish): \"Okta Security\" <sso-alerts@harbourline.io>\n     Subject: [Okta] Unusual admin sign-in on your Harbourline SSO account\n     Landing page: SET-cloned login.harbourline.io (credential harvest). Relays via MailHog. -->\n<table width=\"100%\" style=\"font-family:Segoe UI,Arial,sans-serif;color:#222\">\n  <tr><td>\n    <p>Hi Aaron,</p>\n    <p>Our monitoring flagged an <strong>admin sign-in attempt</strong> to the\n       Harbourline Okta tenant from an <strong>unrecognised device</strong>\n       (Kali/Linux, IP 203.0.113.44) at {{.FirstName}}'s request window this morning.</p>\n    <p>Because your account holds <strong>super-admin</strong> rights over SSO, M365 and\n       the VPN, we have placed a temporary hold. To lift it and confirm this was you,\n       please re-authenticate now:</p>\n    <p style=\"text-align:center\">\n      <a href=\"{{.URL}}\" style=\"background:#00297a;color:#fff;padding:12px 22px;\n         text-decoration:none;border-radius:4px\">Review sign-in &amp; re-authenticate</a></p>\n    <p>If you do <em>not</em> recognise this activity, re-authenticating also forces a\n       session reset on the suspicious device. Please action within\n       <strong>30 minutes</strong> to avoid an org-wide SSO lockout.</p>\n    <p>Thanks,<br>Harbourline IT Service Desk<br>\n       <span style=\"font-size:12px;color:#666\">Ref: HELP-{{.RId}} \u00b7 help.harbourline.io</span></p>\n    <hr style=\"border:none;border-top:1px solid #ddd\">\n    <p style=\"font-size:12px;color:#888\">Harbourline Technologies Pty Ltd \u2014\n       \"Keeping cargo moving.\" \u00b7 Brisbane \u00b7 Melbourne</p>\n    {{.Tracker}}\n  </td></tr>\n</table>\n",
+      "modified_date": "2026-12-09T02:41:53.451005149Z",
+      "attachments": []
+    },
+    "page": {
+      "id": 1,
+      "name": "Harbourline SSO clone (login.harbourline.io)",
+      "html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"/>\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/>\n<title>Harbourline SSO \u2014 Sign in</title>\n<style>\n body{font-family:'Segoe UI',Arial,sans-serif;background:#f6f7fb;margin:0;color:#1d2a4d}\n .wrap{max-width:380px;margin:60px auto;background:#fff;border:1px solid #e3e6ef;border-radius:8px;padding:32px 34px;box-shadow:0 4px 18px rgba(16,42,120,.08)}\n .brand{text-align:center;margin-bottom:8px}\n .brand .logo{display:inline-block;width:42px;height:42px;background:#00297a;border-radius:8px;color:#fff;font-weight:700;line-height:42px;font-size:20px}\n h1{font-size:18px;text-align:center;margin:14px 0 2px}\n .sub{text-align:center;color:#6b7280;font-size:13px;margin-bottom:22px}\n label{display:block;font-size:13px;margin:12px 0 4px;font-weight:600}\n input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #c7ccdb;border-radius:5px;font-size:14px}\n button{width:100%;margin-top:20px;background:#00297a;color:#fff;border:0;padding:12px;border-radius:5px;font-size:15px;cursor:pointer}\n .foot{text-align:center;color:#9aa1b2;font-size:11px;margin-top:18px}\n</style></head>\n<body>\n <div class=\"wrap\">\n  <div class=\"brand\"><span class=\"logo\">H</span></div>\n  <h1>Sign in to Harbourline</h1>\n  <div class=\"sub\">login.harbourline.io \u00b7 single sign-on</div>\n  <form method=\"post\" action=\"\">\n   <label>Username</label>\n   <input type=\"text\" name=\"username\" placeholder=\"first.last@harbourline.io\" autofocus=\"\"/>\n   <label>Password</label>\n   <input type=\"password\" name=\"password\" placeholder=\"Password\"/>\n   <button type=\"submit\">Sign in</button>\n  </form>\n  <div class=\"foot\">Harbourline Technologies Pty Ltd \u2014 &#34;Keeping cargo moving.&#34;</div>\n </div>\n\n</body></html>",
+      "capture_credentials": true,
+      "capture_passwords": true,
+      "redirect_url": "https://login.harbourline.io/",
+      "modified_date": "2026-12-09T02:41:53.434198108Z"
+    },
+    "status": "In progress",
+    "results": [
+      {
+        "id": "4YrAqrJ",
+        "status": "Submitted Data",
+        "ip": "172.30.0.1",
+        "latitude": 0,
+        "longitude": 0,
+        "send_date": "2026-12-09T02:42:14.53629375Z",
+        "reported": false,
+        "modified_date": "2026-12-09T02:42:40.904906505Z",
+        "email": "aaron.fenwick@harbourline.io",
+        "first_name": "Aaron",
+        "last_name": "Fenwick",
+        "position": "IT & Infrastructure Manager"
+      }
+    ],
+    "timeline": [
+      {
+        "campaign_id": 2,
+        "email": "",
+        "time": "2026-12-09T02:42:14.528810667Z",
+        "message": "Campaign Created",
+        "details": ""
+      },
+      {
+        "campaign_id": 2,
+        "email": "aaron.fenwick@harbourline.io",
+        "time": "2026-12-09T02:42:14.53629375Z",
+        "message": "Email Sent",
+        "details": ""
+      },
+      {
+        "campaign_id": 2,
+        "email": "aaron.fenwick@harbourline.io",
+        "time": "2026-12-09T02:42:38.896017439Z",
+        "message": "Email Opened",
+        "details": "{\"payload\":{\"rid\":[\"4YrAqrJ\"]},\"browser\":{\"address\":\"172.30.0.1\",\"user-agent\":\"Mozilla/5.0 (Windows NT 10.0)\"}}"
+      },
+      {
+        "campaign_id": 2,
+        "email": "aaron.fenwick@harbourline.io",
+        "time": "2026-12-09T02:42:39.900036959Z",
+        "message": "Clicked Link",
+        "details": "{\"payload\":{\"rid\":[\"4YrAqrJ\"]},\"browser\":{\"address\":\"172.30.0.1\",\"user-agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"}}"
+      },
+      {
+        "campaign_id": 2,
+        "email": "aaron.fenwick@harbourline.io",
+        "time": "2026-12-09T02:42:40.904906505Z",
+        "message": "Submitted Data",
+        "details": "{\"payload\":{\"password\":[\"Harb0ur$Line2026!\"],\"rid\":[\"4YrAqrJ\",\"4YrAqrJ\"],\"username\":[\"aaron.fenwick@harbourline.io\"]},\"browser\":{\"address\":\"172.30.0.1\",\"user-agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"}}"
+      },
+      {
+        "campaign_id": 2,
+        "email": "aaron.fenwick@harbourline.io",
+        "time": "2026-12-09T02:44:00.828799807Z",
+        "message": "Email Opened",
+        "details": "{\"payload\":{\"rid\":[\"4YrAqrJ\"]},\"browser\":{\"address\":\"172.30.0.1\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\"}}"
+      },
+      {
+        "campaign_id": 2,
+        "email": "aaron.fenwick@harbourline.io",
+        "time": "2026-12-09T02:44:27.641717Z",
+        "message": "Clicked Link",
+        "details": "{\"payload\":{\"rid\":[\"4YrAqrJ\"]},\"browser\":{\"address\":\"172.30.0.1\",\"user-agent\":\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\"}}"
+      }
+    ],
+    "smtp": {
+      "id": 2,
+      "interface_type": "SMTP",
+      "name": "MailHog relay \u2014 Okta Security",
+      "host": "172.30.0.20:1025",
+      "from_address": "sso-alerts@harbourline.io",
+      "ignore_cert_errors": true,
+      "headers": [],
+      "modified_date": "2026-12-09T02:42:14.499543934Z"
+    },
+    "url": "http://172.30.0.10"
+  }
+]
